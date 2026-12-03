@@ -35,7 +35,7 @@
     single.innerHTML = '<img src="' + base + w.img + '" width="' + w.w + '" height="' + w.h + '" alt="' + esc(w.title_en) + '">' +
       '<dl class="meta">' + rows.filter(function (r) { return r[1]; }).map(function (r) {
         return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") +
-      (w.commentary_en || w.commentary_ja ? '<dt>Commentary / 作品解説' + (w.commentary_by ? ' — ' + esc(w.commentary_by) : '') + '</dt>' +
+      (w.commentary_en || w.commentary_ja ? '<dt>' + esc(window.COMMENTARY_LABEL || 'Commentary / 作品解説') + '</dt>' +
         [w.commentary_en, w.commentary_ja].filter(Boolean).map(function (t) { return '<dd class="commentary">' + esc(t).replace(/\n/g, '<br>') + '</dd>'; }).join('') : '') +
       (w.hires ? '<dd><a href="' + base + w.hires + '">High resolution</a></dd>' : "") + "</dl>";
   }
