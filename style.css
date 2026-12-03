@@ -26,7 +26,11 @@ h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:.02em;margin:0}
 h1{font-size:clamp(2rem,5vw,3rem)}
 h2{font-size:1.6rem;margin-bottom:8px}
 .lead{color:var(--muted);margin:6px 0 48px}
-.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:48px 40px;align-items:end}
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 40px;align-items:end}
+/* 画像の下端を揃え、題名の行数が違っても画像がずれないようにする */
+.work{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;margin:0 0 48px}
+.work>a{align-self:end}
+.work>.cap{align-self:start}
 .work a{text-decoration:none}
 .work img{width:100%;background:#e7e2d8;box-shadow:0 1px 0 var(--line)}
 .cap{margin-top:12px;font-size:.88rem;color:var(--muted)}
