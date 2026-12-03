@@ -8,6 +8,13 @@
 <meta property="og:title" content="Hiroceno">
 <meta property="og:description" content="Ray Island and oil paintings by Hiroceno.">
 <link rel="stylesheet" href="style.css">
+<script>
+// 開いたら必ずレイの島から始める（前回の位置や #oils 付きのURLで開いても戻す）
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+function toTop(){window.scrollTo(0,0);}
+addEventListener('load',toTop); addEventListener('pageshow',toTop);
+</script>
 </head>
 <body>
 <section class="island" id="island">
@@ -36,6 +43,12 @@
   if(!ok){var f=document.getElementById('island-frame');var d=document.createElement('div');
     d.className='fallback';d.textContent='Ray Island';f.replaceWith(d);}
 })();
+</script>
+<script>
+// 帯をタップしたら油彩へ。URLに #oils を残さない（共有されたURLも島から始まるように）
+document.querySelector('a.enter').addEventListener('click',function(e){
+  e.preventDefault(); document.getElementById('oils').scrollIntoView({behavior:'smooth'});
+});
 </script>
 <script src="works.js"></script>
 <script src="gallery.js"></script>
