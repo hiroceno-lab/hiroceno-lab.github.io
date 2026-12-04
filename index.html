@@ -1,57 +1,68 @@
 <!doctype html>
-<html lang="en" data-base="">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hiroceno</title>
-<meta name="description" content="Ray Island and oil paintings by Hiroceno.">
-<meta property="og:title" content="Hiroceno">
-<meta property="og:description" content="Ray Island and oil paintings by Hiroceno.">
+<title>Hiroceno — gallery.yaml</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=M+PLUS+1+Code:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>
-// 開いたら必ずレイの島から始める（前回の位置や #oils 付きのURLで開いても戻す）
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-function toTop(){window.scrollTo(0,0);}
-addEventListener('load',toTop); addEventListener('pageshow',toTop);
+function toTop(){window.scrollTo(0,0);} addEventListener('load',toTop); addEventListener('pageshow',toTop);
 </script>
 </head>
 <body>
-<section class="island" id="island">
-  <iframe id="island-frame" title="Ray Island" loading="eager" allow="autoplay"
-          src="https://hiroceno-lab.github.io/ray-island-view/"></iframe>
-</section>
-<a class="enter" href="#oils">Oil paintings by Hiroceno <span>↓</span></a>
+<section class="island"><iframe id="island-frame" title="Ray Island" src="https://hiroceno-lab.github.io/ray-island-view/"></iframe></section>
+<a class="enter" href="#file"><span class="p">$</span> open gallery.yaml <span class="cur"></span></a>
 
-<main class="wrap" id="oils">
-  <h1>Oil paintings</h1>
-  <p class="lead">by Hiroceno</p>
-  <div class="works" data-room="oils"></div>
-
-  <section class="about" id="about">
-    <h2>About</h2>
-    <p>Hiroceno paints in oil. Trained in oil painting at an art university in Japan.</p>
-    <p>I also write critiques of other painters' oil paintings — <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">see my service on Fiverr</a>.</p>
-    <p>The island above is Ray Island — a small world that keeps living on its own.</p>
-  </section>
+<main class="file" id="file">
+  <h1 class="headline">Have a look.</h1>
+  <p class="meta">format=yaml; charset=utf-8 · works: 3 · artist: Hiroceno</p>
+  <div class="code" id="code"></div>
 </main>
-<footer>© Hiroceno · <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">Oil painting critique on Fiverr</a></footer>
+<footer>© Hiroceno</footer>
 
+<script src="works.js"></script>
+<script src="yaml.js"></script>
 <script>
-// WebGL が使えない端末では島を読み込まず、静かな代替表示にする。
 (function(){
   var ok=false;try{var c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){}
-  if(!ok){var f=document.getElementById('island-frame');var d=document.createElement('div');
-    d.className='fallback';d.textContent='Ray Island';f.replaceWith(d);}
+  if(!ok){var f=document.getElementById('island-frame'),d=document.createElement('div');d.className='fallback';d.textContent='island: Ray Island  # needs WebGL';f.replaceWith(d);}
+  document.querySelector('a.enter').addEventListener('click',function(e){e.preventDefault();document.getElementById('file').scrollIntoView({behavior:'smooth'});});
+
+  var FIVERR='https://www.fiverr.com/s/9dNbe8a', o=[];
+    o.push(Y.kv(0,'schema','hiroceno-gallery/1'));
+  o.push(Y.blank());
+  o.push(Y.key(0,'artist'));
+  o.push(Y.line(1,'<span class="k">name</span><span class="pu">:</span> <span class="h1">Hiroceno</span>'));
+  o.push(Y.kv(1,'medium','oil'));
+  o.push(Y.kv(1,'trained','oil painting, art university, Japan'));
+  o.push(Y.blank());
+  o.push(Y.key(0,'island'));
+  o.push(Y.kv(1,'name','Ray Island'));
+  o.push(Y.kv(1,'note','a small world that keeps living on its own'));
+  o.push(Y.com(1,'↑ scroll up to visit'));
+  o.push(Y.blank());
+  o.push(Y.key(0,'works'));
+  var cols=WORKS.filter(function(w){return w.room==='oils'}).map(function(w){
+    var maxw=Math.round(Math.min(1,w.w/w.h/0.82)*100)+'%';
+    return '<div class="work">'+
+      Y.img(1,w.img,'work.html?id='+w.id,[w.w,w.h],w.title_en,maxw)+'<div class="cap">'+
+      Y.item(1,'title',w.title_en)+
+      Y.kv(2,'medium',w.medium_en)+
+      Y.kv(2,'notes','<a href="work.html?id='+w.id+'">interview →</a>',true)+'</div></div>';
+  });
+  o.push('<div class="works">'+cols.join('')+'</div>');
+  o.push(Y.blank());
+  o.push(Y.key(0,'services'));
+  o.push(Y.kv(1,'critique','<a href="'+FIVERR+'" target="_blank" rel="noopener">oil painting critique on Fiverr →</a>',true));
+  o.push(Y.com(1,'I also write critiques of other painters’ oil paintings.'));
+  o.push(Y.blank());
+  o.push(Y.com(0,'end of file'));
+  document.getElementById('code').innerHTML=o.join('');
 })();
 </script>
-<script>
-// 帯をタップしたら油彩へ。URLに #oils を残さない（共有されたURLも島から始まるように）
-document.querySelector('a.enter').addEventListener('click',function(e){
-  e.preventDefault(); document.getElementById('oils').scrollIntoView({behavior:'smooth'});
-});
-</script>
-<script src="works.js"></script>
-<script src="gallery.js"></script>
 </body>
 </html>

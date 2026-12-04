@@ -1,21 +1,58 @@
 <!doctype html>
-<html lang="en" data-base="../">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Oil paintings — Hiroceno</title>
-<meta name="description" content="Oil paintings by Hiroceno.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=M+PLUS+1+Code:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main class="wrap">
-  <nav class="back"><a href="../">← Ray Island</a></nav>
-  <h1>Oil paintings</h1>
-  <p class="lead">by Hiroceno</p>
-  <div class="works" data-room="oils"></div>
+
+<main class="file" id="file">
+  <h1 class="headline">Have a look.</h1>
+  <p class="meta">format=yaml; charset=utf-8 · works: 3 · artist: Hiroceno</p>
+  <div class="code" id="code"></div>
 </main>
-<footer>© Hiroceno · <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">Oil painting critique on Fiverr</a></footer>
+<footer>© Hiroceno</footer>
+
 <script src="../works.js"></script>
-<script src="../gallery.js"></script>
+<script src="../yaml.js"></script>
+<script>
+(function(){
+
+  var FIVERR='https://www.fiverr.com/s/9dNbe8a', o=[];
+    o.push(Y.kv(0,'schema','hiroceno-gallery/1'));
+  o.push(Y.blank());
+  o.push(Y.key(0,'artist'));
+  o.push(Y.line(1,'<span class="k">name</span><span class="pu">:</span> <span class="h1">Hiroceno</span>'));
+  o.push(Y.kv(1,'medium','oil'));
+  o.push(Y.kv(1,'trained','oil painting, art university, Japan'));
+  o.push(Y.blank());
+  o.push(Y.key(0,'island'));
+  o.push(Y.kv(1,'name','Ray Island'));
+  o.push(Y.kv(1,'note','a small world that keeps living on its own'));
+  o.push(Y.kv(1,'visit','<a href="../">open the island →</a>',true));
+  o.push(Y.blank());
+  o.push(Y.key(0,'works'));
+  var cols=WORKS.filter(function(w){return w.room==='oils'}).map(function(w){
+    var maxw=Math.round(Math.min(1,w.w/w.h/0.82)*100)+'%';
+    return '<div class="work">'+
+      Y.img(1,'../'+w.img,'../work.html?id='+w.id,[w.w,w.h],w.title_en,maxw)+'<div class="cap">'+
+      Y.item(1,'title',w.title_en)+
+      Y.kv(2,'medium',w.medium_en)+
+      Y.kv(2,'notes','<a href="work.html?id='+w.id+'">interview →</a>',true)+'</div></div>';
+  });
+  o.push('<div class="works">'+cols.join('')+'</div>');
+  o.push(Y.blank());
+  o.push(Y.key(0,'services'));
+  o.push(Y.kv(1,'critique','<a href="'+FIVERR+'" target="_blank" rel="noopener">oil painting critique on Fiverr →</a>',true));
+  o.push(Y.com(1,'I also write critiques of other painters’ oil paintings.'));
+  o.push(Y.blank());
+  o.push(Y.com(0,'end of file'));
+  document.getElementById('code').innerHTML=o.join('');
+})();
+</script>
 </body>
 </html>

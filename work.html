@@ -1,18 +1,42 @@
 <!doctype html>
-<html lang="en" data-base="">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hiroceno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=M+PLUS+1+Code:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wrap">
-  <nav class="back"><a href="./#oils">← Paintings</a></nav>
-  <div class="single" data-single></div>
+<main class="file">
+  <p class="meta" style="margin-top:8px"><a href="./">gallery.yaml</a> / <span id="fname">work.yaml</span> · format=yaml; charset=utf-8</p>
+  <div class="code" id="code"></div>
 </main>
-<footer>© Hiroceno · <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">Oil painting critique on Fiverr</a></footer>
+<footer>© Hiroceno · <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">oil painting critique on Fiverr</a></footer>
 <script src="works.js"></script>
-<script src="gallery.js"></script>
+<script src="yaml.js"></script>
+<script>
+(function(){
+  var id=new URLSearchParams(location.search).get('id'), w=WORKS.filter(function(x){return x.id===id})[0], o=[];
+  if(!w){document.getElementById('code').innerHTML=Y.com(0,'not found');return;}
+  document.title=w.title_en+' — Hiroceno'; document.getElementById('fname').textContent=w.id+'.yaml';
+  o.push(Y.line(0,'<span class="k">title</span><span class="pu">:</span> <span class="h1">'+Y.esc(w.title_en)+'</span>'));
+  o.push(Y.kv(0,'title_ja',w.title_ja));
+  o.push(Y.kv(0,'medium',w.medium_en));
+  o.push(Y.img(0,w.img,w.img,[w.w,w.h],w.title_en,Math.round(Math.min(1,w.w/w.h/0.7)*100)+'%'));
+  var L=window.INTERVIEW_LABEL||{};
+  [['en','Hiroceno'],['ja','画家']].forEach(function(p){
+    var arr=w['interview_'+p[0]]; if(!arr) return;
+    o.push(Y.blank()); o.push(Y.com(0,L[p[0]]||'interview')); o.push(Y.key(0,'interview_'+p[0]));
+    arr.forEach(function(qa){
+      o.push(Y.item(1,'q','<span class="q">'+Y.esc(qa[0])+'</span>',true));
+      o.push(Y.kv(2,'a','<span class="s">'+Y.esc(qa[1])+'</span>',true));
+    });
+  });
+  o.push(Y.blank()); o.push(Y.line(0,'<a href="./">← back to gallery.yaml</a>'));
+  document.getElementById('code').innerHTML=o.join('');
+})();
+</script>
 </body>
 </html>
