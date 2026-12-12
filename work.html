@@ -91,7 +91,7 @@
 <p>A: 当時は漫画やアニメに寄った表現でした。今なら、いろいろな表現のいいところを、もっとうまく取り込めると思います。</p>
 <p><a href="work.html?id=tortoise">Open this work</a></p>
 </article>
-<p>I also write critiques of other painters’ oil paintings — <a href="https://www.fiverr.com/s/9dNbe8a">oil painting critique on Fiverr</a>.</p>
+<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/s/9dNbe8a">View critique options on Fiverr →</a></p>
 </div>
 <!-- /static:works -->
 </div>
@@ -117,6 +117,11 @@
       o.push(Y.kv(2,'a','<span class="s">'+Y.esc(qa[1])+'</span>',true));
     });
   });
+  o.push(Y.blank()); o.push(Y.key(0,'services'));
+  o.push(Y.com(1,'Something feels off in your painting?'));
+  o.push(Y.kv(1,'critique','written oil painting critiques with annotated images, starting at $30'));
+  o.push(Y.kv(1,'follow_up','the $60 plan includes a follow-up review after you revise the same area'));
+  o.push(Y.kv(1,'options','<a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">View critique options on Fiverr →</a>',true));
   o.push(Y.blank()); o.push(Y.line(0,'<a href="./">← back to gallery.yaml</a>'));
   document.getElementById('code').innerHTML=o.join('');
 })();
