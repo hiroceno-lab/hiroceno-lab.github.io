@@ -42,7 +42,7 @@ function fallback(prefix) {
     '<div class="static-works">',
     '<p>Oil paintings by Hiroceno. Trained in oil painting at an art university in Japan.</p>',
     ...oils.map((w) => workBlock(w, prefix)),
-    '<p>I also write critiques of other painters\u2019 oil paintings — <a href="https://www.fiverr.com/s/9dNbe8a">oil painting critique on Fiverr</a>.</p>',
+    '<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/s/9dNbe8a">View critique options on Fiverr \u2192</a></p>',
     '</div>',
     '<!-- /static:works -->',
   ].join('\n');
