@@ -29,6 +29,18 @@ function toTop(){if(wantFile){var f=document.getElementById('file');if(f){f.scro
 <body>
 <section class="island"><iframe id="island-frame" title="Ray Island" src="https://hiroceno-lab.github.io/ray-island-view/"></iframe></section>
 <a class="enter" href="#file"><span class="p">$</span> open gallery.yaml <span class="cur"></span></a>
+<div class="under" aria-hidden="true"></div>
+<script>
+(function(){
+  /* 見えている画面の高さ（innerHeight）と100svhの差＝ツールバーの裏に隠れる高さ */
+  var r=document.documentElement,p=document.createElement('div');
+  p.style.cssText='position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  function fit(){document.body.appendChild(p);var u=Math.max(0,Math.round(window.innerHeight-p.offsetHeight));p.remove();
+    if(u>200)u=0; r.style.setProperty('--under',u+'px');}
+  /* スクロール中のツールバー伸縮では測り直さない（ガタつき防止）。向きを変えたときだけ測り直す */
+  fit();addEventListener('orientationchange',function(){setTimeout(fit,400);});
+})();
+</script>
 
 <main class="file" id="file">
   <h1 class="headline">Have a look.</h1>
