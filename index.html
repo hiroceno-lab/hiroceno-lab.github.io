@@ -33,10 +33,12 @@ function toTop(){if(wantFile){var f=document.getElementById('file');if(f){f.scro
 <script>
 (function(){
   /* 見えている画面の高さ（innerHeight）と100svhの差＝ツールバーの裏に隠れる高さ */
-  var r=document.documentElement,p=document.createElement('div');
-  p.style.cssText='position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
-  function fit(){document.body.appendChild(p);var u=Math.max(0,Math.round(window.innerHeight-p.offsetHeight));p.remove();
-    if(u>200)u=0; r.style.setProperty('--under',u+'px');}
+  var r=document.documentElement;
+  function probe(h){var p=document.createElement('div');p.style.cssText='position:absolute;top:0;left:0;width:0;height:'+h+';visibility:hidden;pointer-events:none';document.body.appendChild(p);var v=p.offsetHeight;p.remove();return v;}
+  /* Safariは半透明ツールバーの裏の高さをinnerHeightに含めないことがあるため、100lvhとの差も見る。それでも測れないiPhone/iPadには既定値を置く */
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function fit(){var s=probe('100svh'),u=Math.max(window.innerHeight-s,probe('100lvh')-s,0);
+    if(ios&&u<90)u=96; if(u>240)u=0; r.style.setProperty('--under',Math.round(u)+'px');}
   /* スクロール中のツールバー伸縮では測り直さない（ガタつき防止）。向きを変えたときだけ測り直す */
   fit();addEventListener('orientationchange',function(){setTimeout(fit,400);});
 })();
