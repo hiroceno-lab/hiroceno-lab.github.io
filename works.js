@@ -13,6 +13,8 @@ window.WORKS = [
     "year": "",
     "medium_en": "Oil, 65.2 × 53.0 cm",
     "medium_ja": "油彩、F15号（65.2 × 53.0 cm）",
+    "alt_en": "Oil painting of a seated woman with red hair and a white blouse, seen in profile, against loose ochre and blue brushwork.",
+    "desc_en": "Woman with Red Hair (赤毛の女性像), an oil painting by Hiroceno, F15 (65.2 × 53.0 cm). In an interview, the artist talks about painting lightly, the red hair meeting the background, and why the background would be calmer if painted today.",
     "interview_en": [
       [
         "She's clothed.",
@@ -53,6 +55,8 @@ window.WORKS = [
     "year": "",
     "medium_en": "Oil, 116.7 × 80.3 cm",
     "medium_ja": "油彩、P50号（116.7 × 80.3 cm）",
+    "alt_en": "Oil painting of a potted palm seen from almost straight above, its dark green leaves edged with thick white paint as snow.",
+    "desc_en": "Snow on a Potted Palm (庭の鉢植え（雪）), an oil painting by Hiroceno, P50 (116.7 × 80.3 cm): a palm seen from above with snow on its leaves, with an interview with the artist about the composition and the snow.",
     "interview_en": [
       [
         "The white on the leaves…",
@@ -93,6 +97,8 @@ window.WORKS = [
     "year": "",
     "medium_en": "Oil, cropped from a 116.7 × 91.0 cm canvas",
     "medium_ja": "油彩、F50号（116.7 × 91.0 cm）の画面から切り出し",
+    "alt_en": "Oil painting of a white tortoise, its head and right foreleg below the pale shell, painted thinly like watercolor.",
+    "desc_en": "The White Tortoise (白い陸亀), an oil painting by Hiroceno of a zoo tortoise said to have lived to 200. Pale, watercolor-like oils, with an interview with the artist about the eye and the shape of the canvas.",
     "interview_en": [
       [
         "How old was this tortoise?",

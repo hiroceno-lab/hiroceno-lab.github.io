@@ -25,8 +25,27 @@ for (const file of ['index.html', 'oils/index.html', 'work.html']) {
         if (!t.includes(esc(a))) { console.log(`FAIL ${file}: missing A ${a.slice(0, 40)}...`); failures++; }
       }
     }
-    if (!t.includes(`alt="${esc(w.title_en)}"`)) { console.log(`FAIL ${file}: missing alt for ${w.id}`); failures++; }
+    if (!t.includes(`alt="${esc(w.alt_en || w.title_en)}"`)) { console.log(`FAIL ${file}: missing alt for ${w.id}`); failures++; }
   }
 }
+
+// 作品ごとのページ: 自分の作品だけが載り、固有の title・canonical・構造化データを持つこと
+const SITE = 'https://hiroceno-lab.github.io';
+const oils = WORKS.filter((x) => x.room === 'oils');
+for (const w of oils) {
+  const file = `works/${w.id}/index.html`;
+  const t = readFileSync(join(root, file), 'utf8');
+  const must = [`<title>${esc(w.title_en)} — Oil Painting by Hiroceno</title>`, `<link rel="canonical" href="${SITE}/works/${w.id}/">`,
+    '"@type":"VisualArtwork"', `window.WORK_ID="${w.id}"`, '<base href="/">', esc(w.medium_ja), `alt="${esc(w.alt_en || w.title_en)}"`];
+  for (const [q, a] of [...(w.interview_en || []), ...(w.interview_ja || [])]) must.push(esc(q), esc(a));
+  for (const m of must) if (!t.includes(m)) { console.log(`FAIL ${file}: missing ${m.slice(0, 50)}`); failures++; }
+  for (const o of oils) if (o.id !== w.id && t.includes(esc(o.title_ja))) { console.log(`FAIL ${file}: contains other work ${o.id}`); failures++; }
+  if (t.includes('noindex') || t.includes('redirect:works')) { console.log(`FAIL ${file}: has noindex/redirect`); failures++; }
+}
+const wh = readFileSync(join(root, 'work.html'), 'utf8');
+if (!wh.includes('noindex') || !wh.includes('redirect:works')) { console.log('FAIL work.html: missing noindex/redirect'); failures++; }
+const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+for (const w of oils) if (!sm.includes(`${SITE}/works/${w.id}/`)) { console.log(`FAIL sitemap: missing ${w.id}`); failures++; }
+if (!readFileSync(join(root, 'robots.txt'), 'utf8').includes(`Sitemap: ${SITE}/sitemap.xml`)) { console.log('FAIL robots.txt'); failures++; }
 if (failures) { console.log(`render-static test: ${failures} FAILURES`); process.exit(1); }
-console.log('render-static test: PASS (all titles, mediums, interviews and alts present in index.html, oils/index.html, work.html)');
+console.log('render-static test: PASS (index, oils, work.html, works/<id>/, sitemap.xml, robots.txt)');
