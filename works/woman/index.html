@@ -49,12 +49,12 @@
 <p>Q: 今見て、直したいところは？</p>
 <p>A: 人物の後ろの背景が、少しうるさい。迷いに迷いながら描いた絵なんです。今描けば、もっと落ち着いた、釣り合いの取れた絵になると思います。</p>
 </article>
-<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/s/9dNbe8a">View critique options on Fiverr →</a></p>
+<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/hiroceno/critique-your-oil-painting-and-suggest-practical-improvements">View critique options on Fiverr →</a></p>
 </div>
 <!-- /static:works -->
 </div>
 </main>
-<footer>© Hiroceno · <a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">oil painting critique on Fiverr</a></footer>
+<footer>© Hiroceno · <a href="https://www.fiverr.com/hiroceno/critique-your-oil-painting-and-suggest-practical-improvements" target="_blank" rel="noopener">oil painting critique on Fiverr</a></footer>
 <script>window.WORK_ID="woman";</script>
 <script src="works.js"></script>
 <script src="yaml.js"></script>
@@ -67,6 +67,7 @@
   o.push(Y.kv(0,'title_ja',w.title_ja));
   o.push(Y.kv(0,'medium',w.medium_en));
   o.push(Y.img(0,w.img,w.img,[w.w,w.h],w.alt_en||w.title_en,Math.round(Math.min(1,w.w/w.h/0.7)*100)+'%'));
+  if(w.video_url) o.push(Y.kv(0,'video','<a href="'+Y.esc(w.video_url)+'" target="_blank" rel="noopener">'+Y.esc(w.video_en||'Watch the video')+' → YouTube</a>',true));
   var L=window.INTERVIEW_LABEL||{};
   [['en','Hiroceno'],['ja','画家']].forEach(function(p){
     var arr=w['interview_'+p[0]]; if(!arr) return;
@@ -80,7 +81,7 @@
   o.push(Y.com(1,'Something feels off in your painting?'));
   o.push(Y.kv(1,'critique','written oil painting critiques with annotated images, starting at $30'));
   o.push(Y.kv(1,'follow_up','the $60 plan includes a follow-up review after you revise the same area'));
-  o.push(Y.kv(1,'options','<a href="https://www.fiverr.com/s/9dNbe8a" target="_blank" rel="noopener">View critique options on Fiverr →</a>',true));
+  o.push(Y.kv(1,'options','<a href="https://www.fiverr.com/hiroceno/critique-your-oil-painting-and-suggest-practical-improvements" target="_blank" rel="noopener">View critique options on Fiverr →</a>',true));
   o.push(Y.blank()); o.push(Y.line(0,'<a href="./">← back to gallery.yaml</a>'));
   document.getElementById('code').innerHTML=o.join('');
 })();
