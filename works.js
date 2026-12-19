@@ -96,6 +96,8 @@ window.WORKS = [
     "title_ja": "白い陸亀",
     "year": "",
     "medium_en": "Oil, cropped from a 116.7 × 91.0 cm canvas",
+    "video_url": "https://youtu.be/huQXOHg8jxo",
+    "video_en": "A 96-second self-critique of this painting",
     "medium_ja": "油彩、F50号（116.7 × 91.0 cm）の画面から切り出し",
     "alt_en": "Oil painting of a white tortoise, its head and right foreleg below the pale shell, painted thinly like watercolor.",
     "desc_en": "The White Tortoise (白い陸亀), an oil painting by Hiroceno of a zoo tortoise said to have lived to 200. Pale, watercolor-like oils, with an interview with the artist about the eye and the shape of the canvas.",
