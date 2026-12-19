@@ -26,6 +26,7 @@ function workBlock(w, prefix, single = false) {
   out.push(`<${single ? 'h1' : 'h2'}>${esc(w.title_en)} — ${esc(w.title_ja)}</${single ? 'h1' : 'h2'}>`);
   out.push(`<p><a href="${prefix}${single ? w.img : workPath(w)}"><img src="${prefix}${w.img}" alt="${esc(altOf(w))}" width="${w.w}" height="${w.h}" style="max-width:100%;height:auto"></a></p>`);
   out.push(`<p>${esc(w.medium_en)} / ${esc(w.medium_ja)}</p>`);
+  if (w.video_url) out.push(`<p>Video: <a href="${esc(w.video_url)}">${esc(w.video_en || 'Watch the video')} → YouTube</a></p>`);
   for (const lang of ['en', 'ja']) {
     const arr = w[`interview_${lang}`];
     if (!arr) continue;
@@ -40,7 +41,7 @@ function workBlock(w, prefix, single = false) {
   return out.join('\n');
 }
 
-const SERVICES = '<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/s/9dNbe8a">View critique options on Fiverr \u2192</a></p>';
+const SERVICES = '<p>Something feels off in your painting? I offer written oil painting critiques with annotated images, starting at $30. The $60 plan includes a follow-up review after you revise the same area. <a href="https://www.fiverr.com/hiroceno/critique-your-oil-painting-and-suggest-practical-improvements">View critique options on Fiverr \u2192</a></p>';
 
 function fallback(prefix, works = OILS, single = false) {
   return [

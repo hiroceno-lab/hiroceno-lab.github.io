@@ -41,6 +41,8 @@ for (const w of oils) {
   for (const m of must) if (!t.includes(m)) { console.log(`FAIL ${file}: missing ${m.slice(0, 50)}`); failures++; }
   for (const o of oils) if (o.id !== w.id && t.includes(esc(o.title_ja))) { console.log(`FAIL ${file}: contains other work ${o.id}`); failures++; }
   if (t.includes('noindex') || t.includes('redirect:works')) { console.log(`FAIL ${file}: has noindex/redirect`); failures++; }
+  if (w.video_url && !t.includes(esc(w.video_url))) { console.log(`FAIL ${file}: missing video_url`); failures++; }
+  if (!w.video_url && t.includes('youtu.be')) { console.log(`FAIL ${file}: unexpected youtu.be`); failures++; }
 }
 const wh = readFileSync(join(root, 'work.html'), 'utf8');
 if (!wh.includes('noindex') || !wh.includes('redirect:works')) { console.log('FAIL work.html: missing noindex/redirect'); failures++; }
