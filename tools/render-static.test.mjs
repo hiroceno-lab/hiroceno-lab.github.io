@@ -48,6 +48,7 @@ const wh = readFileSync(join(root, 'work.html'), 'utf8');
 if (!wh.includes('noindex') || !wh.includes('redirect:works')) { console.log('FAIL work.html: missing noindex/redirect'); failures++; }
 const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 for (const w of oils) if (!sm.includes(`${SITE}/works/${w.id}/`)) { console.log(`FAIL sitemap: missing ${w.id}`); failures++; }
+for (const p of ['moji-no-shima/', 'moji-no-shima/en/']) if (!sm.includes(`<loc>${SITE}/${p}</loc>`)) { console.log(`FAIL sitemap: missing ${p}`); failures++; }
 if (!readFileSync(join(root, 'robots.txt'), 'utf8').includes(`Sitemap: ${SITE}/sitemap.xml`)) { console.log('FAIL robots.txt'); failures++; }
 if (failures) { console.log(`render-static test: ${failures} FAILURES`); process.exit(1); }
 console.log('render-static test: PASS (index, oils, work.html, works/<id>/, sitemap.xml, robots.txt)');

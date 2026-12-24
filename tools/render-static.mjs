@@ -150,7 +150,7 @@ function renderWorkPages(template) {
 }
 
 function renderSitemap() {
-  const urls = [`${SITE}/`, `${SITE}/oils/`, ...OILS.map((w) => `${SITE}/${workPath(w)}`), `${SITE}/ray-island-view/`];
+  const urls = [`${SITE}/`, `${SITE}/oils/`, ...OILS.map((w) => `${SITE}/${workPath(w)}`), `${SITE}/ray-island-view/`, `${SITE}/moji-no-shima/`, `${SITE}/moji-no-shima/en/`];
   const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls.map((u) => `  <url><loc>${u}</loc></url>`), '</urlset>', ''].join('\n');
   writeFileSync(join(root, 'sitemap.xml'), xml);
