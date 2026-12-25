@@ -1,10 +1,10 @@
 /*
-  クロウと灯り 1.0（2026-12-25）
+  クロウと灯り 1.1（2026-12-25）
   カーソルが小さな灯りになり、黒猫のクロウがそれを追いかける。灯りが絵の中へ消えると、絵の前に座って待つ。
 
   使い方   : <script src="crow.js" defer></script> を1行足す。data-when="#file" を付けると、その場所が見え始めてから動き出す。
              ページに [data-crow=state] のボタンがあれば、今の様子を書き、押すと眠る・起きる。
-  守ること : 絵の上には1画素も描かない。クリックは全部ページへ通す。休む時は文字に重ならない場所を選ぶ。
+  守ること : 島（.island）が画面にある間は出さない。絵の上には1画素も描かない。クリックは全部ページへ通す。休む時は文字に重ならない場所を選ぶ。
              「動きを減らす」設定の人には、眠っている姿だけを見せる。WebGL2 が無い端末では何も出さない。
   素材     : 画像・3Dモデル・外部ライブラリは使っていない。形も毛並みも動きも、このファイルの中で作る。
 */
@@ -654,6 +654,8 @@ const makeBrain = (env, rig, b, acts, rnd) => {
   const ST = {
     // 暗がりで、目だけが開く
     dark() { mood('alert', 'calm'); b.eye.wantLid = m.t > 1.0 ? 1 : 0; b.eye.wantPupil = .9; b.look = L.on ? lightP() : null; if (m.t > 1.7 && L.on) { if (m.fun > .08 || dL() < 90 || m.t > 3.2 || L.artT > .8) { m.met = true; to('up'); } } if (m.t > 16 && !L.on) to('doze'); },
+    // 出さない間
+    away() { halt(); b.look = null; b.eye.wantLid = 0; mood('calm', 'still'); },
     // 起き上がる
     up() { awake(); b.look = L.on ? lightP() : null; mood('alert', 'calm'); if (!m.n) { m.n = 1; b.pose('crouch', 2.4); } if (m.t > .32 && m.n === 1) { m.n = 2; b.pose('stand', 2.2); } if (m.t > .62) { if (m.slow && m.fun < .5) { to('stretch', { slow: 0 }); acts.stretch(); } else think(); } },
     stretch() { b.look = null; if (!b.act) { b.pose('stand', 2); if (m.t > 2.2) think(); } },
@@ -703,10 +705,12 @@ const makeBrain = (env, rig, b, acts, rnd) => {
       if (m.n === 4 && m.t > 1.2) { b.wantYaw = null; m.n = 5; if (rnd() < .8) acts.groom(rnd() < .5 ? 0 : 1, 4 + floor(rnd() * 3), 1 + floor(rnd() * 2)); } if (m.n === 5) { b.look = null; if (!b.act) { m.n = 6; m.t = 0; } }
       if (m.n === 6) { b.look = L.on && sees() ? lightP() : null; if (m.t > 1.6) { m.n = 7; acts.yawn(); } } if (m.n === 7 && !b.act) to('lie');
     },
+    // 「眠らせる」を押された時：文字と絵に重ならない近くの場所まで行って丸くなる
+    bed(dt) { b.look = null; mood('calm', 'calm'); b.eye.wantPupil = .45; if (!m.n) { halt(); m.n = 1; b.pose('stand', 2.4); const s = env.spot('curl', [b.x, b.z]); if (s && hypot(s[0] - b.x, s[1] - b.z) > 4) { send(s[0], s[1], 84); m.n = 2; } } if (m.n === 2 && m.t < 12 && !walk(dt)) return; to('lie'); },
     // くるりと丸くなって眠る
-    lie(dt) { if (m.hey() && m.t < 1.2) { awake(); b.pose('stand', 2.4); return to('follow'); } b.look = null; if (!m.n) { m.n = 1; b.pose('crouch', 1.7); b.wantYaw = 3.55 + (rnd() - .5) * .3; } if (m.n === 1 && m.t > .75 && (abs(wrapA(b.wantYaw - b.yaw)) < .15 || m.t > 2.2)) { m.n = 2; m.t = 0; b.wantYaw = null; b.pose('curl', .72, true); mood('sleep', 'still'); } if (m.n === 2) { b.sleepy = damp(b.sleepy, 1, .5, dt); b.eye.wantLid = m.t > 1.0 ? 0 : .5; if (m.t > 2.6) to('sleep'); } },
+    lie(dt) { if (m.hey() && m.t < 1.2) { awake(); b.pose('stand', 2.4); return to('follow'); } b.look = null; if (!m.n) { halt(); m.n = 1; b.pose('crouch', 1.7); b.wantYaw = 3.55 + (rnd() - .5) * .3; } if (m.n === 1 && m.t > .75 && (abs(wrapA(b.wantYaw - b.yaw)) < .15 || m.t > 2.2)) { m.n = 2; m.t = 0; b.wantYaw = null; b.pose('curl', .72, true); mood('sleep', 'still'); } if (m.n === 2) { b.sleepy = damp(b.sleepy, 1, .5, dt); b.eye.wantLid = m.t > 1.0 ? 0 : .5; if (m.t > 2.6) to('sleep'); } },
     // 眠る。灯りが近づくと、まず耳だけが動く
-    sleep(dt) { b.sleepy = 1; b.free = true; b.look = null; b.eye.wantLid = m.wake > .42 ? .34 : 0; mood('sleep', 'still'); const d = dL(); if (sees() && d < 95) { const a = wrapA(atan2(L.x - b.x, L.z - b.z) - b.head.yaw.v), k = ramp(95, 45, d); b.earTurn = [(a > 0 ? -.35 : .2) * k, (a < 0 ? -.35 : .2) * k]; } else b.earTurn = [0, 0]; if (m.waited && sees()) { m.waited = 0; if (d < 160) { m.wake = 1.1; m.fun = max(m.fun, .5); } } if (m.wake > 1) { m.wake = 0; m.energy = max(m.energy, .7); m.tired = 0; to('up', { slow: 1 }); } },
+    sleep(dt) { b.sleepy = 1; b.free = true; b.look = null; b.eye.wantLid = m.wake > .42 ? .34 : 0; mood('sleep', 'still'); const d = dL(); if (sees() && d < 95) { const a = wrapA(atan2(L.x - b.x, L.z - b.z) - b.head.yaw.v), k = ramp(95, 45, d); b.earTurn = [(a > 0 ? -.35 : .2) * k, (a < 0 ? -.35 : .2) * k]; } else b.earTurn = [0, 0]; if (m.rest) return; if (m.waited && sees()) { m.waited = 0; if (d < 160) { m.wake = 1.1; m.fun = max(m.fun, .5); } } if (m.wake > 1) { m.wake = 0; m.energy = max(m.energy, .7); m.tired = 0; to('up', { slow: 1 }); } },
     doze() { b.pose('sphinx', 1.2); b.sleepy = 1; b.eye.wantLid = 0; b.look = null; mood('calm', 'still'); if (m.wake > .5 || (L.on && m.fun > .25)) { m.wake = 0; m.met = true; to('up'); } },
     // 疲れたので、寝そべって目だけで追う
     lounge(dt) { halt(); if (b.base !== 'sphinx') b.pose('sphinx', 1.3); mood('alert', 'swish'); b.look = sees() ? lightP() : null; b.eye.wantPupil = .6; m.tired -= dt; if (sees() && off(L.x, L.z) > 1.2) faceTo(L.x, L.z); if (m.tired <= 0) { m.energy = max(m.energy, .6); if (L.art || m.fun > .3) { b.pose('stand', 2); think(); } else to('rest', { by: 1 }); } },
@@ -714,7 +718,7 @@ const makeBrain = (env, rig, b, acts, rnd) => {
     pet(dt) { halt(); if (!m.n) { m.n = 1; b.eye.wantLid = 1; b.quick = .55; } if (!b.free && abs(wrapA(b.yaw)) > 1.25) b.wantYaw = sign(wrapA(b.yaw)) * .75; mood(m.t < 1.0 ? 'alert' : 'pet', 'calm'); b.look = add(rig.pos.head, add(mul(env.camera, 120), [0, m.t > 2.4 ? -18 : 0, 0])); b.eye.wantPupil = .55; if (m.t > 1.3 && m.n === 1) { m.n = 2; b.eye.slow = 1; } if (m.t > 2.4) { b.eye.wantLid = .06; b.tilt = damp(b.tilt || 0, (L.x > rig.pos.head[0] ? 1 : -1) * .22, .25, dt); } if (m.pet <= 0 && m.t > 1.6) { b.eye.wantLid = 1; if (m.back === 'sleep') { b.eye.wantLid = 0; m.fun = 0; to('sleep'); } else to(b.base === 'sit' ? 'watch' : 'lounge', { tired: .5 }); } },
   };
   // 灯りに誘われたか
-  m.hey = () => (L.art && L.artT > .5 && !m.waited) || (sees() && (m.fun > .5 || (m.fun > .2 && dL() < 70)));
+  m.hey = () => !m.rest && (L.art && L.artT > .5 && !m.waited ||  sees() && (m.fun > .5 || (m.fun > .2 && dL() < 70)));
   m.step = (dt) => {
     m.t += dt; m.bored = m.fun > .5 ? 0 : max(0, m.bored - dt); if (sees()) m.seen = lightP(); const d = dL();
     m.fun = clamp(m.fun + (sees() ? dt * (clamp((L.speed - 160) / 900, 0, 1.6) * .9 + (d < 65 && L.speed > 40 ? .45 : 0)) + L.jerk * .16 : 0) - dt * (L.speed > 160 ? .02 : .13), 0, 1.2); L.jerk = 0;
@@ -732,8 +736,8 @@ const makeBrain = (env, rig, b, acts, rnd) => {
 //         動きを減らす設定の人には、眠っている姿だけを見せる／WebGL2 が無い端末では何も出さない
 const LINKS = 'a[href],button,input,select,textarea,summary,label,[role=button]';
 function mount(options = {}) {
-  const o = { scale: 0, res: 3, elev: 32, art: 'img', avoid: '.island,[data-crow-avoid]', touch: true, when: '', seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, manual: false, onState: null, zIndex: 60, ...options };
-  const W = window, D = document, root = D.documentElement, rnd = makeRandom(o.seed), api = { version: '1.0', state: 'loading', options: o };
+  const o = { scale: 0, res: 3, elev: 32, art: 'img', avoid: '.island,[data-crow-avoid]', isle: '.island', touch: true, when: '', seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, manual: false, onState: null, zIndex: 60, ...options };
+  const W = window, D = document, root = D.documentElement, rnd = makeRandom(o.seed), api = { version: '1.1', state: 'loading', options: o };
   const store = { get() { try { return localStorage.getItem('crow'); } catch { return null; } }, set(v) { try { localStorage.setItem('crow', v); } catch { /* 保存できない環境では、その場限り */ } } };
   const reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; let resting = reduce || store.get() === 'rest';
 
@@ -759,6 +763,7 @@ function mount(options = {}) {
     const H = max(D.body.getBoundingClientRect().bottom + W.scrollY, root.clientHeight); if (abs(parseFloat(layer.style.height) - H) > .5) layer.style.height = H + 'px';
     const next = []; for (const e of D.querySelectorAll(o.art)) { if (layer.contains(e)) continue; const r = box(e); if (r.r - r.l < 90 || r.b - r.t < 70) continue; if (e.complete && e.naturalWidth && !tints.has(e)) tints.set(e, tint(e)); next.push({ e, ...r, c: tints.get(e) || [[.2, .19, .17], [.2, .19, .17]] }); }
     const sig = (a) => a.map((r) => [r.l, r.t, r.r, r.b].map(round).join()).join('|'); if (sig(next) !== sig(arts)) words = null; for (const n of next) { const old = arts.find((a) => a.e === n.e); if (old) Object.assign(old, n); } arts = next.map((n) => arts.find((a) => a.e === n.e) || n);
+    { const e = o.isle && D.querySelector(o.isle); isle = e ? box(e).b : null; } // 島の下の端
     walls = [...arts, ...[...D.querySelectorAll(o.avoid)].map(box).filter((r) => r.b - r.t > 4)]; layoutAt = clock;
   };
   const text = () => { // 文字の行の場所（休む場所を選ぶ時だけ調べる）
@@ -812,20 +817,20 @@ function mount(options = {}) {
   };
 
   // --- クロウ
-  let rig, b, acts, m, drawer = null, freeze = 0, shake = 0, clock = 0, away = 0, scrollAt = -9, last = 0, raf = 0, dead = false, shown = 0, slow = 0, stuck = 0, shine = 1, seenY = W.scrollY, step = 1 / 60, crawl = 0, homeAt = -9;
+  let rig, b, acts, m, drawer = null, freeze = 0, shake = 0, clock = 0, away = 0, scrollAt = -9, last = 0, raf = 0, dead = false, shown = 0, slow = 0, stuck = 0, shine = 1, seenY = W.scrollY, step = 1 / 60, crawl = 0, homeAt = -9, isle = null, present = true;
   const spotBox = { sit: [16, 40, 6], curl: [21, 17, 9] };
   const env = {
     light: L, U, camera, route,
     clear: (p) => { const R = grown(24), a = [U.px(b.x), U.py(b.z)], z = [U.px(p[0]), U.py(p[1])], v = view(); return !R.some((r) => inside(r, ...z) || cuts(r, a, z)) && z[0] > v.x + 30 && z[0] < v.x + v.w - 30; },
     inView: (e = 0) => { const v = view(), x = U.px(b.x), y = U.py(b.z); return x > v.x - e && x < v.x + v.w + e && y > v.y - e && y < v.y + v.h + e + 20; },
-    over: () => { if (!b || !L.on) return false; const p = rig.pos.s2; if (!p) return false; const x = U.px(p[0]), y = U.py(p[2]) - p[1] * ce * s, h = rig.pos.head, hx = U.px(h[0]), hy = U.py(h[2]) - h[1] * ce * s; return hypot((L.px - x) / 1.25, L.py - y) < 11 * s || hypot(L.px - hx, L.py - hy) < 7.5 * s; },
+    over: () => { if (!b || !L.on || !present) return false; const p = rig.pos.s2; if (!p) return false; const x = U.px(p[0]), y = U.py(p[2]) - p[1] * ce * s, h = rig.pos.head, hx = U.px(h[0]), hy = U.py(h[2]) - h[1] * ce * s; return hypot((L.px - x) / 1.25, L.py - y) < 11 * s || hypot(L.px - hx, L.py - hy) < 7.5 * s; },
     onArt: (r) => { const X = L.art === r ? L.px : (r.l + r.r) / 2, Y = L.art === r ? L.py : (r.t + r.b) / 2; return [U.wx(X), 14 + (r.b - Y) / (s * ce) * .55, U.wz(r.b)]; },
     // 絵の前の、文字にできるだけ重ならない席
     artSpot: (r) => { const v = view(), R = grown(), T = text(), [hw, up, dn] = [spotBox.sit[0] * s, 44 * ce * s, spotBox.sit[2] * s]; let best = null, bc = 1e9; const w = r.r - r.l; for (let y = r.b + 96; y < r.b + 430; y += 14) for (let x = r.l - 170; x <= r.r + 170; x += 16) { if (x < v.x + hw + 4 || x > v.x + v.w - hw - 4 || y > v.y + v.h - 10 || y < v.y + 60 || R.some((k) => inside(k, x, y))) continue; let c = hypot((x - clamp(x, r.l + w * .2, r.r - w * .2)) * 1.0, y - r.b - 90) * .5 + hypot(x - U.px(b.x), y - U.py(b.z)) * .10; for (const t of T) { const ox = min(t.r, x + hw) - max(t.l, x - hw), oy = min(t.b, y + dn) - max(t.t, y - up); if (ox > 0 && oy > 0) c += 8 + ox * oy * .11 * t.k; } if (c < bc) { bc = c; best = [U.wx(x), U.wz(y)]; } } return best; },
     // 灯りがリンクの上にある時の席。リンクの文字を隠さず、灯りの近くで待つ
     linkSpot: () => { const v = view(), R = grown(), T = text(), hw = 17 * s, up = 45 * ce * s, dn = 7 * s; let best = null, bc = 1e9; for (const r of [30, 38, 46, 56, 68, 82]) for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, x = L.px + sin(a) * r * s, y = U.py(L.fz + cos(a) * r); if (x < v.x + hw + 4 || x > v.x + v.w - hw - 4 || y < v.y + 70 || y > v.y + v.h - dn - 4 || R.some((k) => inside(k, x, y))) continue; let c = r * 1.6 + hypot(x - U.px(b.x), y - U.py(b.z)) * .12; for (const t of T) { const ox = min(t.r, x + hw) - max(t.l, x - hw), oy = min(t.b, y + dn) - max(t.t, y - up); if (ox > 0 && oy > 0) c += (t.k > 1 ? 900 : 20) + ox * oy * .03 * t.k; } if (c < bc) { bc = c; best = [U.wx(x), U.wz(y)]; } } return best; },
     covers: () => { const x = U.px(b.x), y = U.py(b.z), hw = 15 * s; return text().some((t) => t.k > 1 && min(t.r, x + hw) - max(t.l, x - hw) > 3 && min(t.b, y + 5 * s) - max(t.t, y - 42 * ce * s) > 3); },
-    spot: (kind, near) => { const v = view(), R = grown(), T = text(), [w, h, d] = spotBox[kind], hw = w * s, up = h * s, dn = d * s; let best = null, bc = 1e9; const ax = near ? U.px(near[0]) : v.x + v.w - 90, ay = near ? U.py(near[1]) : v.y + v.h - 40; for (let y = v.y + 90; y <= v.y + v.h - dn - 6; y += 13) for (let x = v.x + hw + 8; x <= v.x + v.w - hw - 8; x += 17) { if (R.some((k) => inside(k, x, y))) continue; let c = hypot(x - ax, y - ay) * (near ? 1 : .55) + hypot(x - U.px(b.x), y - U.py(b.z)) * .2; for (const t of T) { const ox = min(t.r, x + hw) - max(t.l, x - hw), oy = min(t.b, y + dn) - max(t.t, y - up); if (ox > 0 && oy > 0) c += 60 + ox * oy * .2 * t.k; } if (c < bc) { bc = c; best = [U.wx(x), U.wz(y)]; } } return best; },
+    spot: (kind, near) => { const v = view(), R = grown(), T = text(), [w, h, d] = spotBox[kind], hw = w * s, up = h * s, dn = d * s; let best = null, bc = 1e9; const ax = near ? U.px(near[0]) : v.x + v.w - 90, ay = near ? U.py(near[1]) : v.y + v.h - 40; for (let y = v.y + 90; y <= v.y + v.h - dn - 6; y += 13) for (let x = v.x + hw + 8; x <= v.x + v.w - hw - 8; x += 17) { if (R.some((k) => inside(k, x, y))) continue; let c = hypot(x - ax, y - ay) * (near ? 1 : .55) + hypot(x - U.px(b.x), y - U.py(b.z)) * .2; for (const t of T) { const ox = min(t.r, x + hw) - max(t.l, x - hw), oy = min(t.b, y + dn) - max(t.t, y - up); if (ox > 0 && oy > 0) c += (t.k > 1 ? 400 : 60) + ox * oy * .2 * t.k; } if (c < bc) { bc = c; best = [U.wx(x), U.wz(y)]; } } return best; },
     landed: (hit, x, z) => { freeze = .07; shake = 1; if (hit) { L.held = true; for (let i = 0; i < 12; i++) { const a = rnd() * TAU, k = 70 + rnd() * 120; L.motes.push({ x: U.px(x), y: U.py(z) - 2, vx: cos(a) * k, vy: sin(a) * k * se - 26 * rnd(), t: 0, r: .9 + rnd() * 1.1 }); } } },
     release: () => { if (L.held) { L.held = false; L.flare = 1; } }, tap: () => { L.flare = max(L.flare, .55); const a = b.yaw; L.bump = [sin(a) * 7, cos(a) * 7 * se]; },
   };
@@ -835,19 +840,25 @@ function mount(options = {}) {
   };
   const home = () => { const q = env.spot(resting ? 'curl' : 'sit'); if (!q) return; const c = resting || m && ['sleep', 'lie'].includes(m.st); b.place(q[0], q[1], c ? 3.55 : -.45, c ? 'curl' : 'sphinx'); b.free = !!c; };
   const blocked = () => { const x = U.px(b.x), y = U.py(b.z), e = m.st === 'dark' ? 1 : 8; return grown().some((r) => inside(r, x, y, e)); };
-  const say = () => { const st = resting ? (reduce ? 'sleep' : m.st === 'sleep' ? 'sleep' : 'lie') : m.st; if (st !== api.state) { api.state = st; o.onState && o.onState(st, api); } };
+  // 島（.island）が画面にある間は出さない
+  const atHome = () => isle === null || isle - W.scrollY <= 3;
+  const arrive = () => { const c = resting; away = stuck = 0; b.cut(); L.held = false; m.path = null; m.met = false; b.eye.lid = b.eye.wantLid = 0; b.sleepy = c ? 1 : 0; b.earMood = c ? 'sleep' : 'alert'; b.tailMood = c ? 'still' : 'calm'; m.to(c ? 'sleep' : 'dark'); home(); homeAt = clock; };
+  const leave = () => { b.cut(); L.held = false; b.y = b.v = b.wantV = 0; m.path = null; m.to('away'); };
+  const say = () => { const st = !present ? 'away' : resting ? (reduce ? 'sleep' : ['sleep', 'pet'].includes(m.st) ? m.st : 'lie') : m.st; if (st !== api.state) { api.state = st; o.onState && o.onState(st, api); } };
 
   const sim = (dt) => {
-    step = dt; clock += dt; stepLight(dt); if (abs(W.scrollY - seenY) > 1) { seenY = W.scrollY; scrollAt = clock; } if (clock - layoutAt > .6) measure(); if (m.st === 'dark' && !resting && clock - scrollAt > .4 && clock - homeAt > .6 && (!env.inView(-20) || U.py(b.z) < W.scrollY + 100 || blocked())) { homeAt = clock; const z = b.z; home(); if (b.z !== z) { m.t = .6; b.eye.lid = 0; } } // まだ出会っていない間は、見ている画面の中の暗がりへ移る
+    step = dt; clock += dt; stepLight(dt); if (abs(W.scrollY - seenY) > 1) { seenY = W.scrollY; scrollAt = clock; } if (clock - layoutAt > .6) measure(); present = atHome(); if (present && m.st === 'away') arrive();
+    shown = reduce ? +present : clamp(shown + dt / (present ? .8 : -.45), 0, 1); if (!present) { shown = min(shown, max(0, 1 - (isle - W.scrollY) / 160)); if (shown <= 0) { if (m.st !== 'away') leave(); L.motes = []; freeze = shake = 0; L.behind = false; say(); return; } } // 島が見え始めたら、していた事を続けながら薄れて消える
+    if (m.st === 'dark' && !resting && clock - scrollAt > .4 && clock - homeAt > .6 && (!env.inView(-20) || U.py(b.z) < W.scrollY + 100 || blocked())) { homeAt = clock; const z = b.z; home(); if (b.z !== z) { m.t = .6; b.eye.lid = 0; } } // まだ出会っていない間は、見ている画面の中の暗がりへ移る
     if (!b.y && blocked()) { if (m.st !== 'dark' && (stuck += dt) > .8 && !m.path && !b.act) { stuck = 0; if (['sleep', 'lie', 'atArt', 'near', 'watch', 'rest', 'lost', 'lounge'].includes(m.st)) { if (['sleep', 'lie'].includes(m.st)) home(); else m.to('rest', { by: 1 }); } } } else stuck = 0;
     for (const q of L.motes) { q.t += dt / (.38 + q.r * .16); q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 5 * dt; q.vy = q.vy * (1 - 5 * dt) + 30 * dt; } L.motes = L.motes.filter((q) => q.t < 1);
     if (freeze > 0) { freeze -= dt; return; } shake = max(0, shake - dt / .12);
-    if (resting) { if (!['lie', 'sleep'].includes(m.st)) { b.cut(); L.held = false; m.to('lie'); m.fun = 0; } m.fun = m.wake = 0; }
+    m.rest = resting; if (resting) { if (!['bed', 'lie', 'sleep', 'pet'].includes(m.st)) { b.cut(); L.held = false; m.to('bed'); m.fun = 0; } m.fun = m.wake = 0; }
     const here = env.inView(70); away = here ? 0 : away + dt; const napping = ['sleep', 'lie', 'doze', 'dark'].includes(m.st); if (!resting && !here && !b.y && clock - scrollAt > (napping ? 3.5 : .8) && away > (napping ? 4 : .9)) { away = 0; const was = napping; enter(); m.fun = max(m.fun, was ? .14 : .2); m.met = true; if (was) { b.sleepy = 0; b.eye.wantLid = 1; } if (L.on || L.art) m.think(); else m.to('rest'); }
     L.behind = hidden(); m.step(dt); const n = dt > .022 ? 2 : 1; for (let i = 0; i < n; i++) b.step(dt / n); say();
   };
   const render = () => {
-    if (!drawer) return; const dp = W.devicePixelRatio || 1, res = slow > 90 ? min(dp, 2) : min(o.res, dp < 1.6 ? dp * 2 : dp); drawLight(min(dp, 2)); if (!env.inView(180)) { cv.style.visibility = 'hidden'; return; } cv.style.visibility = ''; // 粗い画面では2倍の細かさで描いて縮める（毛のちらつき防止）
+    if (!drawer) return; const dp = W.devicePixelRatio || 1, res = slow > 90 ? min(dp, 2) : min(o.res, dp < 1.6 ? dp * 2 : dp); drawLight(min(dp, 2)); if (shown <= 0 || !env.inView(180)) { cv.style.visibility = 'hidden'; return; } cv.style.visibility = ''; // 粗い画面では2倍の細かさで描いて縮める（毛のちらつき防止）
     const w = round(116 * s), h = round(98 * s), X = U.px(b.x) + (freeze > 0 ? sin(clock * 190) * .7 : 0), Y = U.py(b.z), bx = w / 2, by = h * .70, x0 = round((X - bx) * dp) / dp, y0 = round((Y - by) * dp) / dp, dpr = res; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.style.transform = `translate3d(${x0}px,${y0}px,0)`;
     // 光：灯り1つと、近くの絵2枚（それぞれ左右）
     let lp = [L.x + L.bump[0] / s, lerp(L.y, 1.6, L.caught), lerp(L.z, L.fz + 1.6 * ce / se, L.caught)]; if (L.near > .01) { const c = rig.pos.s3, f = [L.x, 0, U.wz(L.py)], k = max(0, dot(sub(c, f), camera) + 15 - lift / se); lp = mad(lp, camera, k * L.near); } // 体の上に来た灯りは、毛並みの手前に浮かべる
@@ -859,23 +870,23 @@ function mount(options = {}) {
     const gl = drawer.gl; for (const r of walls) if (r.r > x0 && r.l < x0 + w && r.b > y0 && r.t < y0 + h) { gl.enable(gl.SCISSOR_TEST); const l = Math.floor((r.l - x0) * dpr) - 1, t = Math.floor((r.t - y0) * dpr) - 1, R = Math.ceil((r.r - x0) * dpr) + 1, B2 = Math.ceil((r.b - y0) * dpr) + 1; gl.scissor(l, cv.height - B2, R - l, B2 - t); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
   };
   const frame = (now) => {
-    if (dead) return; raf = W.requestAnimationFrame(frame); const dt = min(.05, (now - last) / 1000); const nap = m.st === 'sleep' && !b.act && L.vis < .01; if (nap && (now - last) < 60) return; if (dt < .004) return; crawl = now - last > 110 && !nap ? crawl + 1 : max(0, crawl - 2); if (crawl > 30 && !o.soft) return gone(); last = now; slow = dt > .040 && !nap ? min(200, slow + 1) : max(0, slow - .5); if (slow > 60) LOOK.shells = 5; // 重い機械では毛を減らし、それでも追いつかなければ引き上げる
-    shown = min(1, shown + dt / .8); if (reduce && shown >= 1 && clock > 3) { if (clock - layoutAt < 2) { clock += dt; return; } } sim(dt); render();
+    if (dead) return; raf = W.requestAnimationFrame(frame); const dt = min(.05, (now - last) / 1000); const nap = (m.st === 'sleep' && !b.act || !present && shown <= 0) && L.vis < .01; if (nap && (now - last) < 60) return; if (dt < .004) return; crawl = now - last > 110 && !nap ? crawl + 1 : max(0, crawl - 2); if (crawl > 30 && !o.soft) return gone(); last = now; slow = dt > .040 && !nap ? min(200, slow + 1) : max(0, slow - .5); if (slow > 60) LOOK.shells = 5; // 重い機械では毛を減らし、それでも追いつかなければ引き上げる
+    if (reduce && clock > 3 && atHome() === present && clock - layoutAt < 2) { clock += dt; return; } sim(dt); render();
   };
   const gone = () => { api.remove(); api.state = 'none'; o.onState && o.onState('none', api); };
   const ready = (M) => {
     if (dead) return; try { drawer = makeDrawer(cv, M); } catch (e) { console.warn(e); } if (!drawer) return gone();
     rig = makeRig(); b = makeBody(rig, rnd); acts = makeActs(rig, b, rnd); m = makeBrain(env, rig, b, acts, rnd); api.brain = m; api.env = env; api.body = b; api.light = L; api.rig = rig; measure();
     b.place(U.wx(view().x + view().w - 120), U.wz(view().y + view().h - 60), -.55, resting ? 'curl' : 'sphinx'); home(); if (resting) { b.free = true; b.sleepy = 1; b.eye.lid = b.eye.wantLid = 0; b.earMood = 'sleep'; b.tailMood = 'still'; m.st = 'sleep'; } else { b.eye.lid = b.eye.wantLid = 0; }
-    b.step(1 / 60); cv.style.opacity = 1; on(cv, 'webglcontextlost', (e) => { e.preventDefault(); drawer = null; }, false); on(cv, 'webglcontextrestored', () => { drawer = makeDrawer(cv, M); }, false); on(W, 'resize', () => { words = null; if (!o.scale) { const k = W.innerWidth < 700 ? 2.35 : 2.7; if (k !== s) { const x = U.px(b.x), y = U.py(b.z); s = k; b.place(U.wx(x), U.wz(y), b.yaw, b.base); } } layoutAt = -9; }); say();
-    if (o.manual) { shown = 1; api.tick = (dt) => sim(dt); api.render = render; api.ready = true; o.onReady && o.onReady(api); } else { last = performance.now(); raf = W.requestAnimationFrame(frame); api.ready = true; o.onReady && o.onReady(api); }
+    if (!atHome()) { present = false; m.st = 'away'; } b.step(1 / 60); cv.style.opacity = 1; on(cv, 'webglcontextlost', (e) => { e.preventDefault(); drawer = null; }, false); on(cv, 'webglcontextrestored', () => { drawer = makeDrawer(cv, M); }, false); on(W, 'resize', () => { words = null; if (!o.scale) { const k = W.innerWidth < 700 ? 2.35 : 2.7; if (k !== s) { const x = U.px(b.x), y = U.py(b.z); s = k; b.place(U.wx(x), U.wz(y), b.yaw, b.base); } } layoutAt = -9; }); say();
+    if (o.manual) { shown = +present; api.tick = (dt) => sim(dt); api.render = render; api.ready = true; o.onReady && o.onReady(api); } else { last = performance.now(); raf = W.requestAnimationFrame(frame); api.ready = true; o.onReady && o.onReady(api); }
   };
   // 体は、ページの表示を待たせないように少しずつ作る
   const g = sculpt(), chunk = () => { if (dead) return; const t = performance.now(); for (;;) { const r = g.next(); if (r.done) return ready(r.value); if (performance.now() - t > 7) break; } (W.requestIdleCallback ? W.requestIdleCallback(chunk, { timeout: 90 }) : setTimeout(chunk, 8)); };
   const begin = () => { const e = o.when && D.querySelector(o.when); if (!e || !W.IntersectionObserver) return chunk(); const io = new IntersectionObserver((q) => { if (q.some((v) => v.isIntersecting)) { io.disconnect(); chunk(); } }, { rootMargin: '-4% 0px' }); io.observe(e); listeners.push(() => io.disconnect()); }; // when：その場所が見え始めるまで待つ（島の読み込みを邪魔しない）
   if (o.manual) { let r = g.next(); while (!r.done) r = g.next(); ready(r.value); } else if (D.readyState === 'complete') begin(); else on(W, 'load', begin);
   api.rest = () => { if (reduce) return; resting = true; store.set('rest'); }; api.wake = () => { if (reduce) return; resting = false; store.set('play'); if (m) { m.wake = 1.1; m.fun = .5; } }; api.toggle = () => (resting ? api.wake() : api.rest()); Object.defineProperty(api, 'resting', { get: () => resting }); Object.defineProperty(api, 'reduced', { get: () => reduce });
-  api.remove = () => { dead = true; W.cancelAnimationFrame(raf); listeners.forEach((f) => f()); layer.remove(); css.remove(); }; api.debug = () => ({ arts, walls, s, view: view(), U, text: text().length, grown: grown(), shown });
+  api.remove = () => { dead = true; W.cancelAnimationFrame(raf); listeners.forEach((f) => f()); layer.remove(); css.remove(); }; api.debug = () => ({ arts, walls, s, view: view(), U, text: text().length, grown: grown(), shown, present });
   return api;
 }
 
@@ -886,7 +897,7 @@ window.Crow = { mount };
 if (!TAG || TAG.dataset.manual === undefined) {
   const WORD = { dark: 'two eyes in the dark', up: 'getting up', stretch: 'stretching', watch: 'watching the light', follow: 'following the light', stalk: 'stalking', aim: 'about to jump', leap: 'in the air', pin: 'got it', miss: 'missed', oh: 'it got away', near: 'sitting by the light', scoot: 'making room for the light', toArt: 'on his way to a painting', atArt: 'looking at a painting', lost: 'looking for the light', rest: 'taking a break', lie: 'curling up', sleep: 'asleep', doze: 'dozing', lounge: 'catching his breath', pet: 'looking at you' };
   const find = (n) => document.querySelector('[data-crow=' + n + ']'), show = (st, c) => {
-    document.documentElement.classList.toggle('crow-on', st !== 'none'); const b = find('state'), t = find('tip'); if (!b || st === 'none') return; let s = WORD[st] || st;
+    const c1 = document.documentElement.classList; c1.toggle('crow-on', st !== 'none'); c1.toggle('crow-away', st === 'away'); const b = find('state'), t = find('tip'); if (!b || st === 'none' || st === 'away') return; let s = WORD[st] || st;
     if (st === 'atArt' && c.light.art) { const w = (window.WORKS || []).find((v) => c.light.art.e.src.endsWith(v.img)); if (w) s = 'looking at “' + w.title_en + '”'; } if (b.textContent !== s) { b.textContent = s; c.refresh(); } if (t) t.textContent = c.reduced ? '# reduced motion is on, so he sleeps' : c.resting ? '# press to wake him' : '# press to let him sleep';
   };
   window.crow = mount({ when: TAG ? TAG.dataset.when || '' : '', onState: (st, api) => { show(st, api); window.dispatchEvent(new CustomEvent('crow', { detail: { state: st, crow: api } })); } });
