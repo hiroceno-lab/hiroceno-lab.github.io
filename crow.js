@@ -812,7 +812,7 @@ function mount(options = {}) {
   };
 
   // --- クロウ
-  let rig, b, acts, m, drawer = null, freeze = 0, shake = 0, clock = 0, away = 0, scrollAt = -9, last = 0, raf = 0, dead = false, shown = 0, slow = 0, stuck = 0, shine = 1, seenY = W.scrollY, step = 1 / 60, crawl = 0;
+  let rig, b, acts, m, drawer = null, freeze = 0, shake = 0, clock = 0, away = 0, scrollAt = -9, last = 0, raf = 0, dead = false, shown = 0, slow = 0, stuck = 0, shine = 1, seenY = W.scrollY, step = 1 / 60, crawl = 0, homeAt = -9;
   const spotBox = { sit: [16, 40, 6], curl: [21, 17, 9] };
   const env = {
     light: L, U, camera, route,
@@ -838,7 +838,8 @@ function mount(options = {}) {
   const say = () => { const st = resting ? (reduce ? 'sleep' : m.st === 'sleep' ? 'sleep' : 'lie') : m.st; if (st !== api.state) { api.state = st; o.onState && o.onState(st, api); } };
 
   const sim = (dt) => {
-    step = dt; clock += dt; stepLight(dt); if (abs(W.scrollY - seenY) > 1) { seenY = W.scrollY; scrollAt = clock; } if (clock - layoutAt > .6) measure(); if (!b.y && blocked()) { if (m.st === 'dark') home(); else if ((stuck += dt) > .8 && !m.path && !b.act) { stuck = 0; if (['sleep', 'lie', 'atArt', 'near', 'watch', 'rest', 'lost', 'lounge'].includes(m.st)) { if (['sleep', 'lie'].includes(m.st)) home(); else m.to('rest', { by: 1 }); } } } else stuck = 0;
+    step = dt; clock += dt; stepLight(dt); if (abs(W.scrollY - seenY) > 1) { seenY = W.scrollY; scrollAt = clock; } if (clock - layoutAt > .6) measure(); if (m.st === 'dark' && !resting && clock - scrollAt > .4 && clock - homeAt > .6 && (!env.inView(-20) || U.py(b.z) < W.scrollY + 100 || blocked())) { homeAt = clock; const z = b.z; home(); if (b.z !== z) { m.t = .6; b.eye.lid = 0; } } // まだ出会っていない間は、見ている画面の中の暗がりへ移る
+    if (!b.y && blocked()) { if (m.st !== 'dark' && (stuck += dt) > .8 && !m.path && !b.act) { stuck = 0; if (['sleep', 'lie', 'atArt', 'near', 'watch', 'rest', 'lost', 'lounge'].includes(m.st)) { if (['sleep', 'lie'].includes(m.st)) home(); else m.to('rest', { by: 1 }); } } } else stuck = 0;
     for (const q of L.motes) { q.t += dt / (.38 + q.r * .16); q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 5 * dt; q.vy = q.vy * (1 - 5 * dt) + 30 * dt; } L.motes = L.motes.filter((q) => q.t < 1);
     if (freeze > 0) { freeze -= dt; return; } shake = max(0, shake - dt / .12);
     if (resting) { if (!['lie', 'sleep'].includes(m.st)) { b.cut(); L.held = false; m.to('lie'); m.fun = 0; } m.fun = m.wake = 0; }
