@@ -69,3 +69,10 @@ footer a{color:var(--key)}
 .meta{color:var(--comment);font-size:.92em;margin:0 0 28px}
 .meta a{color:var(--key)}
 .code{border-top:0}
+
+/* 黒猫のクロウ（crow.js）の様子を出す行。crow.js が動いている時だけ見せる */
+.crow-l{display:none}
+.crow-on .crow-l{display:block}
+.crow-btn{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid #8a8a86;border-radius:0;padding:0;margin:0;cursor:pointer;text-align:left;min-height:28px}
+.crow-btn:hover{background:var(--hl)}
+.crow-btn:focus-visible{outline:2px solid #f2e56a;outline-offset:3px}

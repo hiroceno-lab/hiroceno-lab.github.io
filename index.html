@@ -163,9 +163,14 @@ function toTop(){if(wantFile){var f=document.getElementById('file');if(f){f.scro
   o.push(Y.kv(1,'follow_up','the $60 plan includes a follow-up review after you revise the same area'));
   o.push(Y.kv(1,'options','<a href="'+FIVERR+'" target="_blank" rel="noopener">View critique options on Fiverr →</a>',true));
   o.push(Y.blank());
+  /* 黒猫のクロウ（crow.js）の今の様子。押すと眠る・起きる。crow.js が動いている時だけ見える */
+  o.push('<div class="crow-l" data-nosnippet>'+Y.key(0,'crow')+
+    Y.kv(1,'state','<button class="crow-btn" type="button" data-crow="state">…</button>',true)+
+    Y.line(1,'<span class="c" data-crow="tip"># press to let him sleep</span>')+Y.blank()+'</div>');
   o.push(Y.com(0,'end of file'));
   document.getElementById('code').innerHTML=o.join('');
 })();
 </script>
+<script src="crow.js" data-when="#file" defer></script>
 </body>
 </html>
