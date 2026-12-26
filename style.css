@@ -44,10 +44,12 @@ a:hover{background:var(--hl)}
 /* 画像の行：行番号の列には「⋮」を出し、画像はインデントの桁にそろえる */
 .imgline{counter-increment:none;padding-top:6px;padding-bottom:14px}
 .imgline::before{content:"⋮";color:var(--num)}
-.imgline a{border:0;display:inline-block}
-.imgline img{display:block;height:auto;max-width:100%;
-  width:min(var(--w,100%), 100%);outline:1px solid var(--rule);outline-offset:6px;background:#1a1a19}
+/* リンクの大きさは、見えている絵と同じにする（--w＝列に対する幅、--m＝原寸を元にした上限） */
+.imgline a{border:0;display:inline-block;width:min(var(--w,100%), var(--m,100%), 100%)}
+.imgline img{display:block;height:auto;width:100%;outline:1px solid var(--rule);outline-offset:6px;background:#1a1a19}
 .imgline a:hover img{outline-color:#8a8a86}
+/* 指で触れる画面では、絵の行を帯のように明るくしない（絵の外まで絵の判定に見えるため） */
+@media(hover:none){.imgline:hover{background:none}}
 
 /* 作品は広い画面では3列。ただし各列も「インデントされた行」の見た目を保つ */
 .works{display:grid;gap:0 4ch;grid-template-columns:1fr}
@@ -57,6 +59,7 @@ a:hover{background:var(--hl)}
   .work{display:grid;grid-row:span 2;grid-template-rows:subgrid}
   .work>.imgline{align-self:end}
   .work>.cap{align-self:start}
+  .work .imgline a{width:auto}
   .work .imgline img{width:auto;height:auto;max-width:100%;max-height:clamp(300px,32vw,440px)}
 }
 
