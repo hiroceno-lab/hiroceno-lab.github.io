@@ -22,7 +22,7 @@
   }
 
   /* ---- 画廊 ---- */
-  var Way=window.Way={returned:false,place:function(){}}, from=null, dark=null;
+  var Way=window.Way={returned:false,fresh:false,place:function(){}}, from=null, dark=null;
   function kind(){var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0], o=performance.navigation;return n&&n.type||(o?['navigate','reload','back_forward'][o.type]:'')}
   function block(id){var a=D.querySelector('.works a[href$="works/'+id+'/"]');return a&&a.closest('.work')}
   function jump(y){try{scrollTo({left:0,top:y,behavior:'instant'})}catch(e){} if(Math.abs(scrollY-y)>1) scrollTo(0,y)} // 2つ目は、書き方の古いブラウザ用
@@ -42,6 +42,7 @@
   }
   function lights(){if(dark){dark.remove();dark=null}}
 
+  Way.fresh=kind()==='navigate'; // 新しく開いた時は、ブラウザが前の位置を出すことは無い
   if(kind()==='back_forward') from=get();
   else if(kind()!=='reload'&&(work=WORK.exec(ref()))){from=get();if(!from||from.id!==work[1])from={id:work[1]}}
   put(null);

@@ -27,7 +27,9 @@
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 var wantFile=(location.hash==='#oils'||location.hash==='#file');
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-function toTop(){if(window.Way&&Way.returned)return;if(wantFile){var f=document.getElementById('file');if(f){f.scrollIntoView();return;}}window.scrollTo(0,0);} addEventListener('load',toTop); addEventListener('pageshow',toTop);
+/* 読み込みが終わる前に人が動かしていたら、島へ引き戻さない */
+var moved=false;['touchstart','wheel','mousedown','keydown'].forEach(function(n){addEventListener(n,function(){moved=true},{capture:true,passive:true})});
+function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||window.Way&&Way.fresh&&!wantFile))return;if(wantFile){var f=document.getElementById('file');if(f){f.scrollIntoView();return;}}window.scrollTo(0,0);} addEventListener('load',toTop); addEventListener('pageshow',toTop);
 </script>
 </head>
 <body>
