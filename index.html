@@ -21,11 +21,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=M+PLUS+1+Code:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="way.js"></script>
 <script>
+/* 開いたら必ず島から始める。絵の説明ページから戻って来た時だけは、way.js が入って来た絵の所へ戻す */
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 var wantFile=(location.hash==='#oils'||location.hash==='#file');
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-function toTop(){if(wantFile){var f=document.getElementById('file');if(f){f.scrollIntoView();return;}}window.scrollTo(0,0);} addEventListener('load',toTop); addEventListener('pageshow',toTop);
+function toTop(){if(window.Way&&Way.returned)return;if(wantFile){var f=document.getElementById('file');if(f){f.scrollIntoView();return;}}window.scrollTo(0,0);} addEventListener('load',toTop); addEventListener('pageshow',toTop);
 </script>
 </head>
 <body>
@@ -169,6 +171,7 @@ function toTop(){if(wantFile){var f=document.getElementById('file');if(f){f.scro
     Y.line(1,'<span class="c" data-crow="tip"># press to let him sleep</span>')+Y.blank()+'</div>');
   o.push(Y.com(0,'end of file'));
   document.getElementById('code').innerHTML=o.join('');
+  if(window.Way) Way.place();
 })();
 </script>
 <script src="crow.js" data-when="#file" defer></script>

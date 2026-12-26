@@ -44,6 +44,13 @@ for (const w of oils) {
   if (w.video_url && !t.includes(esc(w.video_url))) { console.log(`FAIL ${file}: missing video_url`); failures++; }
   if (!w.video_url && t.includes('youtu.be')) { console.log(`FAIL ${file}: unexpected youtu.be`); failures++; }
 }
+// 絵の説明ページとの行き来（way.js）が、3種類のページで読まれていること。説明ページの戻るリンクに印（data-back）があること
+for (const [file, src] of [['index.html', 'way.js'], ['oils/index.html', '../way.js'], ['work.html', 'way.js'], ...oils.map((w) => [`works/${w.id}/index.html`, 'way.js'])]) {
+  const t = readFileSync(join(root, file), 'utf8');
+  if (!t.includes(`<script src="${src}"></script>`)) { console.log(`FAIL ${file}: missing ${src}`); failures++; }
+  if (file.startsWith('work') && t.split('<a data-back href="./">').length !== 3) { console.log(`FAIL ${file}: data-back links`); failures++; }
+  if (!file.startsWith('work') && !t.includes('Way.place()')) { console.log(`FAIL ${file}: missing Way.place()`); failures++; }
+}
 const wh = readFileSync(join(root, 'work.html'), 'utf8');
 if (!wh.includes('noindex') || !wh.includes('redirect:works')) { console.log('FAIL work.html: missing noindex/redirect'); failures++; }
 const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
