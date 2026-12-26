@@ -134,7 +134,7 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
 <script>
 (function(){
   var ok=false;try{var c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){}
-  if(!ok){var f=document.getElementById('island-frame'),d=document.createElement('div');d.className='fallback';d.textContent='island: Ray Island  # needs WebGL';f.replaceWith(d);}
+  if(!ok){var f=document.getElementById('island-frame'),d=document.createElement('div');d.className='fallback';d.innerHTML='<img src="img/island-still.jpg" width="758" height="1012" alt="Ray Island: a small low-poly island floating in the sky, with a house, pine trees and a waterfall."><span># still image; the live island needs WebGL</span>';f.replaceWith(d);}
   document.querySelector('a.enter').addEventListener('click',function(e){e.preventDefault();document.getElementById('file').scrollIntoView({behavior:'smooth'});});
 
   var FIVERR='https://www.fiverr.com/hiroceno/critique-your-oil-painting-and-suggest-practical-improvements', o=[];

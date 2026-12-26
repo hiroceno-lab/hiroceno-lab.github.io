@@ -16,7 +16,11 @@ a:hover{background:var(--hl)}
 /* ---- island ---- */
 .island{position:relative;height:calc(100svh - 56px);min-height:420px;background:#cfe0ea}
 .island iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.island .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#bcd3e2,#eef0e8);color:#3b4a55}
+/* 3D表示（WebGL）が使えない時だけ出す静止画。縦長の画面では上から全体を、横長の画面では画像の中の題字を避けて島を大きく見せる */
+.island .fallback{position:absolute;inset:0;overflow:hidden;background:#fae1c6}
+.island .fallback img{position:absolute;top:0;left:0;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.island .fallback span{position:absolute;left:clamp(16px,4vw,40px);bottom:14px;padding:0 1ch;border-radius:4px;background:rgba(250,240,228,.82);color:#3b4a55;font-size:12px}
+@media(min-aspect-ratio:1/1){.island .fallback img{transform:translateY(-14.7%)}}
 .enter{display:flex;align-items:center;gap:1ch;height:56px;padding:0 clamp(16px,4vw,40px);
   background:var(--paper);color:var(--ink);border:0;border-top:1px solid var(--rule);font:inherit;letter-spacing:.02em}
 .enter:hover{background:var(--hl)}
