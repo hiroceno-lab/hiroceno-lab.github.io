@@ -126,6 +126,12 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
 </div>
 <!-- /static:works -->
 </div></div>
+<!-- 「あなたは人間ですか？」のパロディ。何も調べず、記録も送信もしない。チェックすると答えを見せてから、文字の島へ移る。待つ間に外せば移らない -->
+<label class="ai-check" data-nosnippet data-crow-avoid>
+  <input type="checkbox" autocomplete="off">
+  <span class="ai-q">Are you an AI?<span lang="ja">あなたはAIですか？</span></span>
+  <span class="ai-a">Checked nothing. Welcome, either way.<span lang="ja">何も調べていません。どちらでも、ようこそ。</span><a href="moji-no-shima/en/">The Island in Words →</a></span>
+</label>
 </main>
 <footer>© Hiroceno</footer>
 
@@ -174,6 +180,14 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
   o.push(Y.com(0,'end of file'));
   document.getElementById('code').innerHTML=o.join('');
   if(window.Way) Way.place();
+})();
+</script>
+<script>
+(function(){ // 「あなたはAIですか？」
+  var box=document.querySelector('.ai-check input'), go=document.querySelector('.ai-check a'), wait=0;
+  if(/^ja/i.test(navigator.language||'')){go.setAttribute('href','moji-no-shima/');go.textContent='文字の島 →';}
+  box.addEventListener('change',function(){clearTimeout(wait); if(box.checked) wait=setTimeout(function(){location.href=go.href;},3400);}); // 回る輪1.4秒＋答えを読む2秒
+  addEventListener('pageshow',function(){clearTimeout(wait);box.checked=false;}); // 戻って来た時は、押す前の姿に戻す
 })();
 </script>
 <script src="crow.js" data-when="#file" defer></script>
