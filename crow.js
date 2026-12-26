@@ -1,5 +1,5 @@
 /*
-  クロウと灯り 1.1（2026-12-25）
+  クロウと灯り 1.2（2026-12-26）
   カーソルが小さな灯りになり、黒猫のクロウがそれを追いかける。灯りが絵の中へ消えると、絵の前に座って待つ。
 
   使い方   : <script src="crow.js" defer></script> を1行足す。data-when="#file" を付けると、その場所が見え始めてから動き出す。
@@ -637,7 +637,9 @@ const makeBrain = (env, rig, b, acts, rnd) => {
     faceTo(x, z); b.wantV = min(m.spd, sqrt(2 * (m.spd > 200 ? 700 : 260) * rem) * .8 + 6); if (!env.inView(40)) b.wantV = max(b.wantV, 260); return false;
   };
   // 灯りのそばへ寄る場所。できるだけ顔がこちらに見える側から近づく
-  const beside = (r = 25) => { if (L.link && env.linkSpot) { const q = env.linkSpot(); if (q) return q; } let x = b.x - L.x, z = b.z - L.z; const l = hypot(x, z) || 1; x /= l; z = z / l - .38; const k = hypot(x, z) || 1; return [L.x + x / k * r, L.z + z / k * r]; };
+  const beside = (r = 25) => { if (L.link && env.linkSpot) { const q = env.linkSpot(); if (q) return q; } let x = b.x - L.x, z = b.z - L.z; const l = hypot(x, z) || 1; x /= l; z = z / l - .38; const k = hypot(x, z) || 1, q = [L.x + x / k * r, L.z + z / k * r]; return env.fit ? env.fit(q, r) : q; };
+
+  const best = () => { if (L.link || !env.reach) return false; const q = env.reach(beside()); return hypot(q[0] - b.x, q[1] - b.z) < 12; }; // もう、これ以上そばへは行けない席に居る
 
   const think = () => {
     if (L.art && env.artSpot) { m.waited = 0; to('toArt', { art: L.art }); return; }
@@ -681,7 +683,7 @@ const makeBrain = (env, rig, b, acts, rnd) => {
     near(dt) {
       awake(); halt(); const d = dL(); if (!sees()) return think(); b.look = lightP(); mood('alert', m.fun > .3 ? 'twitch' : 'calm'); b.eye.wantPupil = lerp(.42, .85, m.fun); if (off(L.x, L.z) > .45 && !b.act) faceTo(L.x, L.z);
       if (b.v < 6 && b.base !== 'sit' && m.t > .15) { b.pose('sit', 1.5); m.batT = .8 + rnd() * .6; }
-      if ((d > (L.link ? 96 : 39) || (L.link && m.t > .8 && L.still > .15 && env.covers())) && !b.act) { if (m.t > .35) { b.pose('stand', 2.4); return think(); } } if (d < 17 && m.pet < .2 && L.still > .4 && !b.act && m.t > .3) return to('scoot'); m.batT -= dt; if (m.fun > .62 && m.energy > .18 && d > 23 && L.still > .22 && !L.link && m.t > .5 && !b.act && env.clear([L.x, L.z])) { m.bats = 0; return to('aim'); }
+      if ((d > (L.link ? 96 : 39) || (L.link && m.t > .8 && L.still > .15 && env.covers())) && !b.act) { if (m.t > .35 && ((m.re -= dt) < 0) && (m.re = .3, !best())) { b.pose('stand', 2.4); return think(); } } if (d < 17 && m.pet < .2 && L.still > .4 && !b.act && m.t > .3) return to('scoot'); m.batT -= dt; if (m.fun > .62 && m.energy > .18 && d > 23 && L.still > .22 && !L.link && m.t > .5 && !b.act && env.clear([L.x, L.z])) { m.bats = 0; return to('aim'); }
       if (b.base === 'sit' && !b.act && m.batT < 0 && d < 37 && off(L.x, L.z) < .7 && !L.link && m.bats < 5) { const side = sin(wrapA(atan2(L.x - b.x, L.z - b.z) - b.yaw)); m.bats++; m.batT = 1.1 + rnd() * 2.4; acts.bat(side > 0 ? 0 : 1, [L.x, 7.5, L.z], () => env.tap()); }
       if (L.still > 5.5 && m.t > 5 && !b.act) { m.bats = 0; m.bored = 9; to('rest', { by: 1 }); }
     },
@@ -737,7 +739,7 @@ const makeBrain = (env, rig, b, acts, rnd) => {
 const LINKS = 'a[href],button,input,select,textarea,summary,label,[role=button]';
 function mount(options = {}) {
   const o = { scale: 0, res: 3, elev: 32, art: 'img', avoid: '.island,[data-crow-avoid]', isle: '.island', touch: true, when: '', seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, manual: false, onState: null, zIndex: 60, ...options };
-  const W = window, D = document, root = D.documentElement, rnd = makeRandom(o.seed), api = { version: '1.1', state: 'loading', options: o };
+  const W = window, D = document, root = D.documentElement, rnd = makeRandom(o.seed), api = { version: '1.2', state: 'loading', options: o };
   const store = { get() { try { return localStorage.getItem('crow'); } catch { return null; } }, set(v) { try { localStorage.setItem('crow', v); } catch { /* 保存できない環境では、その場限り */ } } };
   const reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; let resting = reduce || store.get() === 'rest';
 
@@ -772,10 +774,14 @@ function mount(options = {}) {
   api.refresh = () => { words = null; }; // 文字が書き変わったら、場所を調べ直す
   // クロウの足もとの点から見た、体の広がり（この分だけ絵から離れる）
   const pad = (jump = 0) => { const k = s; return { x: 30 * k, up: (46 + jump) * ce * k + 4, dn: 13 * k }; };
-  const grown = (jump) => { const p = pad(jump); return walls.map((r) => ({ l: r.l - p.x, r: r.r + p.x, t: r.t - p.dn, b: r.b + p.up })); };
+  // 狭い所では、体がちょうど入る分まで詰める：絵と画面の端の間は体の幅だけ、上下に並ぶ絵の間（題名の行）は座った高さだけ空ける
+  const grown = (jump = 0) => {
+    const p = pad(jump), n = 17 * s, V = root.clientWidth, side = (gap) => clamp(gap - n, n, p.x), R = walls.map((r) => ({ l: r.l - side(r.l), r: r.r + side(V - r.r), t: r.t - p.dn, b: r.b + p.up })), up = (44 + jump) * ce * s + 2, dn = 6 * s;
+    walls.forEach((a, i) => walls.forEach((c, j) => { const gap = c.t - a.b, more = gap - 4 - up - dn; if (more >= 0 && gap < p.up + p.dn + 4 && min(a.r, c.r) > max(a.l, c.l)) { R[i].b = min(R[i].b, a.b + up + more * .4); R[j].t = max(R[j].t, c.t - dn - more * .6); } })); return R;
+  };
   const inside = (r, x, y, e = 0) => x > r.l + e && x < r.r - e && y > r.t + e && y < r.b - e;
   const cuts = (r, a, b) => { let t0 = 0, t1 = 1; const d = [b[0] - a[0], b[1] - a[1]]; for (const [p, q] of [[-d[0], a[0] - r.l - 1], [d[0], r.r - 1 - a[0]], [-d[1], a[1] - r.t - 1], [d[1], r.b - 1 - a[1]]]) { if (abs(p) < 1e-9) { if (q < 0) return false; } else { const t = q / p; if (p < 0) { if (t > t1) return false; t0 = max(t0, t); } else { if (t < t0) return false; t1 = min(t1, t); } } } return t1 > t0; };
-  const freeAt = (x, y, R) => { const hit = R.filter((r) => inside(r, x, y)); if (!hit.length) return [x, y]; let best = null, bd = 1e9; for (const r of R) for (const q of [[r.l - 3, clamp(y, r.t, r.b)], [r.r + 3, clamp(y, r.t, r.b)], [clamp(x, r.l, r.r), r.t - 3], [clamp(x, r.l, r.r), r.b + 3]]) { if (R.some((k) => inside(k, q[0], q[1]))) continue; const d = hypot(q[0] - x, (q[1] - y) * 1.6); if (d < bd) { bd = d; best = q; } } return best || [x, y]; };
+  const freeAt = (x, y, R) => { if (!R.some((r) => inside(r, x, y))) return [x, y]; const xs = [x], ys = [y]; for (const r of R) { xs.push(r.l - 3, r.r + 3); ys.push(r.t - 3, r.b + 3); } let best = null, bd = 1e9; for (const p of xs) for (const q of ys) { const d = hypot(p - x, (q - y) * 1.6); if (d < bd && !R.some((k) => inside(k, p, q))) { bd = d; best = [p, q]; } } return best || [x, y]; }; // 壁に重ならない、いちばん近い点
   const route = (from, to) => {
     const R = grown(), a0 = [U.px(from[0]), U.py(from[1])], z0 = [U.px(to[0]), U.py(to[1])], a = freeAt(...a0, R), z = freeAt(...z0, R), out = []; if (a[0] !== a0[0] || a[1] !== a0[1]) out.push(a);
     const N = [a, z]; for (const r of R) for (const q of [[r.l - 4, r.t - 4], [r.r + 4, r.t - 4], [r.l - 4, r.b + 4], [r.r + 4, r.b + 4]]) if (!R.some((k) => inside(k, q[0], q[1]))) N.push(q);
@@ -825,6 +831,9 @@ function mount(options = {}) {
     inView: (e = 0) => { const v = view(), x = U.px(b.x), y = U.py(b.z); return x > v.x - e && x < v.x + v.w + e && y > v.y - e && y < v.y + v.h + e + 20; },
     over: () => { if (!b || !L.on || !present) return false; const p = rig.pos.s2; if (!p) return false; const x = U.px(p[0]), y = U.py(p[2]) - p[1] * ce * s, h = rig.pos.head, hx = U.px(h[0]), hy = U.py(h[2]) - h[1] * ce * s; return hypot((L.px - x) / 1.25, L.py - y) < 11 * s || hypot(L.px - hx, L.py - hy) < 7.5 * s; },
     onArt: (r) => { const X = L.art === r ? L.px : (r.l + r.r) / 2, Y = L.art === r ? L.py : (r.t + r.b) / 2; return [U.wx(X), 14 + (r.b - Y) / (s * ce) * .55, U.wz(r.b)]; },
+    // 灯りの横の席が画面の外なら、体の幅だけ画面の内側へ寄せ、その分だけ奥か手前へずらす
+    fit: ([x, z], r) => { const v = view(), q = clamp(x, U.wx(v.x) + 17, U.wx(v.x + v.w) - 17); return q === x ? [x, z] : [q, L.z + (z > L.z ? 1 : -1) * sqrt(max(0, r * r - (q - L.x) ** 2))]; },
+    reach: ([x, z]) => { const q = freeAt(U.px(x), U.py(z), grown()); return [U.wx(q[0]), U.wz(q[1])]; }, // 絵に重ならずに行ける、いちばん近い所
     // 絵の前の、文字にできるだけ重ならない席
     artSpot: (r) => { const v = view(), R = grown(), T = text(), [hw, up, dn] = [spotBox.sit[0] * s, 44 * ce * s, spotBox.sit[2] * s]; let best = null, bc = 1e9; const w = r.r - r.l; for (let y = r.b + 96; y < r.b + 430; y += 14) for (let x = r.l - 170; x <= r.r + 170; x += 16) { if (x < v.x + hw + 4 || x > v.x + v.w - hw - 4 || y > v.y + v.h - 10 || y < v.y + 60 || R.some((k) => inside(k, x, y))) continue; let c = hypot((x - clamp(x, r.l + w * .2, r.r - w * .2)) * 1.0, y - r.b - 90) * .5 + hypot(x - U.px(b.x), y - U.py(b.z)) * .10; for (const t of T) { const ox = min(t.r, x + hw) - max(t.l, x - hw), oy = min(t.b, y + dn) - max(t.t, y - up); if (ox > 0 && oy > 0) c += 8 + ox * oy * .11 * t.k; } if (c < bc) { bc = c; best = [U.wx(x), U.wz(y)]; } } return best; },
     // 灯りがリンクの上にある時の席。リンクの文字を隠さず、灯りの近くで待つ
@@ -835,8 +844,9 @@ function mount(options = {}) {
     release: () => { if (L.held) { L.held = false; L.flare = 1; } }, tap: () => { L.flare = max(L.flare, .55); const a = b.yaw; L.bump = [sin(a) * 7, cos(a) * 7 * se]; },
   };
   const hidden = () => { if (!b || L.near > .5) return false; const f = [L.x, L.y, L.z], dv = dot(f, camera), y = L.z * se - L.y * ce; for (const [X, Y, Z, r] of b.spheres()) { if (hypot(X - L.x, (Z * se - Y * ce) - y) < r * .95 && X * camera[0] + Y * camera[1] + Z * camera[2] > dv) return true; } return false; };
-  const enter = () => { // 画面の外に取り残されたら、近い端から入ってくる
-    const v = view(), R = grown(), x = clamp(U.px(b.x), v.x - 34 * s, v.x + v.w + 34 * s), y = clamp(U.py(b.z), v.y - 6 * s, v.y + v.h + 38 * s), q = freeAt(x, y, R); const z = L.on ? [L.px, L.py] : [v.x + v.w / 2, v.y + v.h / 2]; b.place(U.wx(q[0]), U.wz(q[1]), atan2(z[0] - q[0], (z[1] - q[1]) / se)); b.free = false; m.path = null; L.held = false;
+  const enter = () => { // 画面の外に取り残されたら、入ってくる。追いかけている途中なら、行き先までまっすぐ進める端から（同じ所を回り続けないように）
+    const v = view(), R = grown(), x0 = v.x - 34 * s, x1 = v.x + v.w + 34 * s, y0 = v.y - 6 * s, y1 = v.y + v.h + 38 * s, x = clamp(U.px(b.x), x0, x1), y = clamp(U.py(b.z), y0, y1); let q = freeAt(x, y, R); const z = L.on ? [L.px, L.py] : [v.x + v.w / 2, v.y + v.h / 2];
+    if (m.st === 'follow' && m.goal) { const g = freeAt(U.px(m.goal[0]), U.py(m.goal[1]), R), E = []; for (let i = v.x + 17 * s; i <= v.x + v.w - 17 * s; i += 9) E.push([i, y0], [i, y1]); for (let j = v.y + 40 * s; j <= v.y + v.h; j += 12) E.push([x0, j], [x1, j]); let best = 1e9; for (const e of E) { if (R.some((r) => inside(r, ...e) || cuts(r, e, g))) continue; const c = hypot(e[0] - g[0], e[1] - g[1]) + hypot(e[0] - x, e[1] - y) * .3; if (c < best) { best = c; q = e; } } } b.place(U.wx(q[0]), U.wz(q[1]), atan2(z[0] - q[0], (z[1] - q[1]) / se)); b.free = false; m.path = null; L.held = false;
   };
   const home = () => { const q = env.spot(resting ? 'curl' : 'sit'); if (!q) return; const c = resting || m && ['sleep', 'lie'].includes(m.st); b.place(q[0], q[1], c ? 3.55 : -.45, c ? 'curl' : 'sphinx'); b.free = !!c; };
   const blocked = () => { const x = U.px(b.x), y = U.py(b.z), e = m.st === 'dark' ? 1 : 8; return grown().some((r) => inside(r, x, y, e)); };
