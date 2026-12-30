@@ -154,6 +154,11 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
   o.push(Y.key(0,'island'));
   o.push(Y.kv(1,'name','Ray Island'));
   o.push(Y.kv(1,'note','a small world that keeps living on its own'));
+  /* 宝物6つの名前。並びは島の番号順（t001〜t006） */
+  o.push(Y.key(1,'treasures'));
+  [['a bell that does not ring','鳴らない鈴'],['a stone with the night shut inside','夜を閉じこめた石'],['a piece of cloud','雲のかけら'],
+   ['an empty shell','からっぽの巻貝'],['a pale blue glass ball','水色のガラス玉'],['a letter with no name on it','宛名のない手紙']]
+    .forEach(function(t){o.push(Y.line(2,'<span class="dash">- </span>'+Y.esc(t[0])+' <span class="c" lang="ja"># '+Y.esc(t[1])+'</span>'))});
   o.push(Y.com(1,'↑ scroll up to visit'));
   o.push(Y.blank());
   o.push(Y.key(0,'works'));

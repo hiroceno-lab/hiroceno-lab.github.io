@@ -42,6 +42,7 @@ a:hover{background:var(--hl)}
 .l:hover{background:var(--hl)}
 .l.blank::after{content:"\00a0"}
 .k{color:var(--key)} .c{color:var(--comment);font-style:italic} .pu{color:var(--punct)} .s{color:var(--ink)}
+.c[lang=ja]{display:inline-block} /* 宝物の日本語名を、名前の途中で折り返さない */
 .h1{font-size:1.25em;font-weight:500;color:#fff}
 .dash{color:var(--punct)}
 
