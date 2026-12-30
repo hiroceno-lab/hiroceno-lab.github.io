@@ -15,7 +15,7 @@ h1{font:400 clamp(28px,4.2vw,44px)/1.3 "Shima Maru","Kiwi Maru",sans-serif;lette
 .s4{background:linear-gradient(#fff,#b6dbef 14%,#d9e6e4 52%,#efe6d2 83%,#a8f47a 83%,#9fee6c)}
 .words{min-height:100svh;background:#020308;color:#f1efe6;padding:17svh 20px 17svh var(--m);font-size:clamp(18px,3.4vw,40px);line-height:1.85;letter-spacing:.1em;display:grid;align-content:center;gap:1.05em}
 .coda{min-height:100svh;padding:16svh 20px 16svh var(--m);color:#f3ecd2;display:flex;flex-direction:column;background:radial-gradient(75vmin 46vmin at 50% 58%,#6b5a49,#3a3331 38%,#141627 72%,#070916 100%)}
-footer{min-height:100svh;padding:16svh 20px 7svh var(--m);background:linear-gradient(#070916,#020308 30%);color:#f1efe6;display:flex;flex-direction:column}
+footer{margin-top:-1px;min-height:100svh;padding:16svh 20px 7svh var(--m);background:linear-gradient(#070916,#020308 30%);color:#f1efe6;display:flex;flex-direction:column}
 .ded{margin-block:auto;font-size:clamp(18px,3.4vw,40px);line-height:1.85;letter-spacing:.1em}
 h2{margin:auto 0 0 calc(20px - var(--m));padding-top:14svh;text-align:center;font:400 clamp(24px,3.4vw,38px)/1.4 "Shima Maru","Kiwi Maru",sans-serif;letter-spacing:.3em;text-indent:.3em;--ls:.3em}
 /* 最後の題名は、いま動いている島（画廊のトップ）への道。線はほかのリンクより淡く、字間の余りには引かない */
