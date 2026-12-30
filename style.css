@@ -100,3 +100,8 @@ footer a{color:var(--key)}
 @keyframes ai-wait{0%{border-color:#3a3a38;border-top-color:#f2e56a;transform:rotate(0)}99%{border-color:#3a3a38;border-top-color:#f2e56a;transform:rotate(720deg)}100%{border-color:transparent;transform:none}}
 @keyframes ai-late{0%{visibility:hidden}100%{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.ai-check input:checked,.ai-check input:checked::after,.ai-check input:checked~.ai-a{animation:none}}
+
+/* 宝物の一覧に、今の島の台を映す（stand.js）。台にまだ無い物だけ、注釈と同じ明るさまで落とす */
+[data-treasure]{transition:color 1.6s}
+[data-treasure].unlit{color:var(--comment)}
+@media (prefers-reduced-motion:reduce){[data-treasure]{transition:none}}

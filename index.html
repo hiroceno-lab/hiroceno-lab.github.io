@@ -159,7 +159,7 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
   o.push(Y.key(1,'treasures'));
   [['a bell that does not ring','鳴らない鈴'],['a stone with the night shut inside','夜を閉じこめた石'],['a piece of cloud','雲のかけら'],
    ['an empty shell','からっぽの巻貝'],['a pale blue glass ball','水色のガラス玉'],['a letter with no name on it','宛名のない手紙']]
-    .forEach(function(t){o.push(Y.line(2,'<span class="dash">- </span>'+Y.esc(t[0])+' <span class="c" lang="ja"># '+Y.esc(t[1])+'</span>'))});
+    .forEach(function(t,i){o.push(Y.line(2,'<span class="dash">- </span><span data-treasure="t00'+(i+1)+'">'+Y.esc(t[0])+'</span> <span class="c" lang="ja"># '+Y.esc(t[1])+'</span>'))});
   o.push(Y.com(1,'↑ scroll up to visit'));
   o.push(Y.blank());
   o.push(Y.key(0,'works'));
@@ -196,6 +196,7 @@ function toTop(e){if(window.Way&&Way.returned)return;if(!e.persisted&&(moved||wi
   addEventListener('pageshow',function(){clearTimeout(wait);box.checked=false;}); // 戻って来た時は、押す前の姿に戻す
 })();
 </script>
+<script type="module">import{follow}from'./stand.js';follow();</script><!-- 宝物の一覧に、今の島の台を映す -->
 <script src="crow.js" data-when="#file" defer></script>
 </body>
 </html>
